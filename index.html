@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TAZ — Your Ride, Our Priority</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #D4A200;
+      --gold-hover: #B88A00;
+      --gold-bright: #FFD700;
+      --gold-dim: rgba(212,162,0,0.15);
+      --dark: #0a0e1a;
+      --dark-2: #0d1117;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; color: #1a1a1a; background: #fff; }
+
+    /* ── LOADER ── */
+    #taz-loader {
+      position: fixed; inset: 0; background: #000;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      z-index: 9999; gap: 24px;
+      animation: loaderFadeOut 0.7s ease forwards 2.8s;
+      pointer-events: none;
+    }
+    #taz-loader img { width: 280px; mix-blend-mode: screen; animation: logoReveal 1.8s cubic-bezier(0.16,1,0.3,1) forwards !important; }
+    #taz-loader .loader-text { color: var(--gold-bright); font-size: 11px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; opacity: 0; animation: fadeIn 0.6s ease forwards 1.2s; }
+    .loader-bar-wrap { width: 200px; height: 2px; background: rgba(255,213,0,0.15); border-radius: 2px; overflow: hidden; opacity: 0; animation: fadeIn 0.4s ease forwards 1.4s; }
+    .loader-bar { height: 100%; background: linear-gradient(90deg, var(--gold-bright), #fff8a0); border-radius: 2px; width: 0%; animation: barFill 1.4s cubic-bezier(0.4,0,0.2,1) forwards 1.4s; }
+    @keyframes logoReveal { 0% { opacity:0; transform:scale(0.85); filter:drop-shadow(0 0 0px var(--gold-bright)); } 60% { opacity:1; filter:drop-shadow(0 0 24px rgba(255,215,0,.8)); } 100% { opacity:1; transform:scale(1); filter:drop-shadow(0 0 8px rgba(255,215,0,.4)); } }
+    @keyframes barFill { to { width:100%; } }
+    @keyframes loaderFadeOut { to { opacity:0; visibility:hidden; } }
+    @keyframes fadeIn { to { opacity:1; } }
+
+    /* ── HEADER ── */
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: transparent; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; transition: background 0.3s; }
+    header.scrolled { background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); }
+
+    .logo { text-decoration: none; display: flex; align-items: center; opacity: 0; animation: fadeIn 0.5s ease forwards 3.1s; }
+    .logo img { height: 52px; width: auto; object-fit: contain; mix-blend-mode: screen; transition: filter 0.3s, transform 0.3s; filter: drop-shadow(0 0 4px rgba(212,162,0,.3)); }
+    .logo:hover img { filter: drop-shadow(0 0 14px rgba(255,215,0,.8)); transform: scale(1.06); }
+
+    nav { display: flex; align-items: center; gap: 32px; }
+    nav a, nav button.nav-btn { color: #fff; font-size: 15px; font-weight: 400; text-decoration: none; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; opacity: .95; transition: color 0.2s, opacity 0.2s; }
+    nav a:hover, nav button.nav-btn:hover { opacity: 1; color: var(--gold-bright); }
+    .chevron { display: inline-block; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); }
+    .btn-signin { border: 1.5px solid rgba(255,255,255,.7) !important; border-radius: 24px; padding: 8px 20px !important; font-weight: 500 !important; transition: border-color 0.2s, color 0.2s !important; }
+    .btn-signin:hover { border-color: var(--gold-bright) !important; }
+    .btn-signin svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ── HAMBURGER ── */
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; z-index: 201; opacity: 0; animation: fadeIn 0.5s ease forwards 3.1s; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: transform 0.3s, opacity 0.3s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── MOBILE NAV ── */
+    .mobile-nav { display: none; position: fixed; inset: 0; background: rgba(10,14,26,.97); backdrop-filter: blur(16px); z-index: 200; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a, .mobile-nav button { color: #fff; font-size: 26px; font-weight: 400; text-decoration: none; background: none; border: none; cursor: pointer; font-family: 'Playfair Display', serif; padding: 14px 0; transition: color 0.2s; text-align: center; }
+    .mobile-nav a:hover, .mobile-nav button:hover { color: var(--gold-bright); }
+    .mobile-nav .mobile-signin { margin-top: 20px; border: 1.5px solid rgba(255,255,255,.5) !important; border-radius: 24px; padding: 12px 40px !important; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500; }
+
+    /* ── NAV DROPDOWNS ── */
+    .nav-item { position: relative; }
+    .nav-dropdown { display: none; position: absolute; top: calc(100% + 18px); left: 50%; transform: translateX(-50%); background: rgba(10,14,26,.95); backdrop-filter: blur(28px); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,.5); z-index: 9999; min-width: 220px; padding: 8px 0; animation: dropInCenter 0.22s cubic-bezier(0.34,1.56,0.64,1); }
+    .nav-dropdown.open { display: block; }
+    @keyframes dropInCenter { from { opacity:0; transform:translateX(-50%) translateY(-8px) scale(.97); } to { opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+    .nav-drop-item { display: block; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,.8); text-decoration: none; transition: background 0.12s, color 0.12s; white-space: nowrap; }
+    .nav-drop-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-drop-divider { height: 1px; background: rgba(255,255,255,.07); margin: 6px 0; }
+
+    /* Help mega-menu */
+    .nav-dropdown.help-menu { left: auto; right: -20px; transform: none; width: 780px; padding: 0; display: none; animation: dropInRight 0.22s cubic-bezier(0.34,1.56,0.64,1); }
+    .nav-dropdown.help-menu.open { display: flex; }
+    @keyframes dropInRight { from { opacity:0; transform:translateY(-8px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .help-left { flex: 1; padding: 28px 24px; border-right: 1px solid rgba(255,255,255,.1); overflow-y: auto; max-height: 80vh; }
+    .help-right { width: 280px; padding: 28px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+    .help-section-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.35); margin: 18px 0 10px; }
+    .help-section-title:first-child { margin-top: 0; }
+    .help-faq-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,.8); font-size: 13.5px; line-height: 1.4; cursor: pointer; transition: background 0.12s; text-decoration: none; }
+    .help-faq-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .help-faq-item svg { width:14px; height:14px; flex-shrink:0; margin-left:8px; fill:none; stroke:rgba(255,255,255,.3); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .help-view-all { display: inline-block; margin: 6px 12px 2px; font-size: 12px; font-weight: 600; color: var(--gold); text-decoration: none; transition: color 0.15s; }
+    .help-view-all:hover { color: var(--gold-bright); }
+    .help-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 14px 12px; cursor: pointer; transition: background 0.12s; text-decoration: none; }
+    .help-card:hover { background: rgba(255,255,255,.12); }
+    .help-card-icon { font-size: 18px; margin-bottom: 6px; display: block; }
+    .help-card-title { font-size: 12px; font-weight: 600; color: #fff; line-height: 1.3; }
+    .help-card-desc { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 4px; line-height: 1.4; }
+    .help-chat-bar { grid-column: 1/-1; background: rgba(212,162,0,.1); border: 1px solid rgba(212,162,0,.25); border-radius: 10px; padding: 12px; text-align: center; }
+    .help-chat-bar p { font-size: 11px; color: rgba(255,255,255,.6); margin-bottom: 6px; }
+    .help-chat-btn { background: var(--gold); color: #1a1a1a; border: none; border-radius: 20px; padding: 7px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; }
+
+    /* Language dropdown */
+    .nav-dropdown.lang-menu { min-width: 180px; }
+    .lang-option { display: flex; align-items: center; gap: 10px; padding: 10px 18px; font-size: 14px; color: rgba(255,255,255,.8); cursor: pointer; transition: background 0.12s; white-space: nowrap; }
+    .lang-option:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .lang-option.active { color: #fff; font-weight: 600; }
+    .lang-option.active::after { content: '✓'; margin-left: auto; color: var(--gold); font-size: 12px; }
+
+    /* ── HERO ── */
+    .hero { position: relative; height: 100vh; min-height: 650px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 215px; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 15%; transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1); }
+    .hero-bg-off { opacity: 1; z-index: 0; }
+    .hero-bg-on  { opacity: 0; z-index: 1; }
+    .hero:hover .hero-bg-off { opacity: 0; }
+    .hero:hover .hero-bg-on  { opacity: 1; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,.15) 50%, rgba(0,0,0,.55) 100%); z-index: 2; transition: background 0.7s ease; }
+    .hero:hover .hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,.5) 0%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.5) 100%); }
+    .hero-content { position: relative; z-index: 3; text-align: center; width: 100%; max-width: 1200px; padding: 0 24px; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(40px,6vw,80px); color: #fff; font-weight: 400; margin-bottom: 32px; letter-spacing: -1px; line-height: 1.1; text-shadow: 0 2px 32px rgba(0,0,0,.5); }
+
+    /* Trip toggle */
+    .trip-toggle { display: inline-flex; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.15); border-radius: 40px; padding: 4px; margin-bottom: 12px; backdrop-filter: blur(8px); }
+    .trip-toggle label { padding: 10px 28px; border-radius: 36px; font-size: 15px; color: #fff; cursor: pointer; transition: background 0.2s, color 0.2s; user-select: none; }
+    .trip-toggle input[type="radio"] { display: none; }
+    .trip-toggle input:checked + label { background: var(--gold); color: #1a1a1a; font-weight: 700; }
+
+    /* Booking bar */
+    .booking-bar { background: rgba(10,14,26,.9); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 18px 8px 18px 24px; display: flex; align-items: center; gap: 0; box-shadow: 0 16px 56px rgba(0,0,0,.5); flex-wrap: nowrap; max-width: 100%; }
+    .booking-field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; padding: 0 20px 0 0; }
+    .booking-field label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.9); letter-spacing: .3px; }
+    .booking-field input { border: none; border-bottom: 1px solid rgba(255,255,255,.15); padding: 6px 0; font-size: 15px; color: rgba(255,255,255,.5); outline: none; background: transparent; width: 100%; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
+    .booking-field input::placeholder { color: rgba(255,255,255,.4); }
+    .booking-field input:focus { border-bottom-color: var(--gold); color: rgba(255,255,255,.95); }
+    .booking-field-date, .booking-field-select { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; min-width: 160px; padding: 0 20px 0 0; position: relative; }
+    .booking-field-date label, .booking-field-select label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.9); letter-spacing: .3px; }
+    .booking-field-duration { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; min-width: 140px; padding: 0 20px 0 0; }
+    .booking-field-duration label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.9); letter-spacing: .3px; }
+    .booking-field-duration select { border: none; border-bottom: 1px solid rgba(255,255,255,.15); padding: 6px 0; font-size: 15px; color: rgba(255,255,255,.85); background: transparent; font-family: 'Inter', sans-serif; cursor: pointer; outline: none; width: 100%; }
+    .booking-field-duration select option { background: #0a0e1a; color: #fff; }
+    .picker-trigger { display: flex; align-items: center; justify-content: space-between; border: none; border-bottom: 1px solid rgba(255,255,255,.15); padding: 6px 0; background: transparent; font-size: 15px; color: rgba(255,255,255,.5); font-family: 'Inter', sans-serif; cursor: pointer; width: 100%; text-align: left; gap: 8px; white-space: nowrap; }
+    .picker-trigger.has-value { color: rgba(255,255,255,.95); }
+    .picker-trigger svg { width:14px; height:14px; flex-shrink:0; fill:none; stroke:rgba(255,255,255,.5); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform 0.2s; }
+    .picker-trigger.open svg { transform: rotate(180deg); }
+    .picker-dropdown { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 9999; background: rgba(10,14,26,.97); backdrop-filter: blur(28px); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.5); overflow: hidden; animation: dropPicker 0.2s cubic-bezier(0.34,1.56,0.64,1); }
+    .picker-dropdown.open { display: block; }
+    @keyframes dropPicker { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+    /* Calendar */
+    .cal-dropdown { width: 320px; padding: 20px; }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .cal-nav { width:32px; height:32px; border:1px solid rgba(255,255,255,.12); border-radius:50%; background:transparent; color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.15s; line-height:1; }
+    .cal-nav:hover { background: rgba(255,255,255,.08); }
+    .cal-month-label { font-size:15px; font-weight:600; color:#fff; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+    .cal-dow { text-align:center; font-size:12px; color:rgba(255,255,255,.35); font-weight:500; padding:6px 0; }
+    .cal-day { text-align:center; padding:8px 4px; font-size:14px; color:rgba(255,255,255,.8); border-radius:8px; cursor:pointer; transition:background 0.15s, color 0.15s; background:none; border:none; font-family:'Inter',sans-serif; }
+    .cal-day:hover:not(.disabled):not(.empty) { background: rgba(212,162,0,.2); color: var(--gold); }
+    .cal-day.selected { background: var(--gold); color: #1a1a1a; font-weight: 700; }
+    .cal-day.today { color: var(--gold); font-weight: 600; }
+    .cal-day.disabled { color: rgba(255,255,255,.18); cursor: default; pointer-events: none; }
+    .cal-day.empty { pointer-events: none; }
+    .cal-sep { grid-column:1/-1; height:1px; background:rgba(255,255,255,.06); margin:4px 0; }
+
+    /* Time picker */
+    .time-dropdown { width: 220px; }
+    .time-list { max-height: 280px; overflow-y: auto; padding: 8px 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+    .time-list::-webkit-scrollbar { width: 4px; }
+    .time-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 2px; }
+    .time-opt { padding: 14px 24px; font-size: 15px; color: rgba(255,255,255,.8); cursor: pointer; transition: background 0.12s, color 0.12s; font-family: 'Inter', sans-serif; }
+    .time-opt:hover { background: rgba(212,162,0,.15); color: var(--gold); }
+    .time-opt.selected { color: var(--gold); font-weight: 500; }
+
+    .booking-divider { width:1px; height:40px; background:rgba(255,255,255,.1); flex-shrink:0; margin:0 4px; }
+    .booking-btn-wrap { flex-shrink:0; padding-left:12px; border-left:1px solid rgba(255,255,255,.1); margin-left:8px; }
+    .btn-primary { background: var(--gold); color: #1a1a1a; border: none; border-radius: 40px; padding: 14px 32px; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 4px 18px rgba(212,162,0,.35); }
+    .btn-primary:hover { background: var(--gold-hover); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(212,162,0,.45); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* Lights hint */
+    .hero-lights-hint { position: absolute; bottom: 28px; right: 40px; z-index: 4; display: flex; align-items: center; gap: 10px; font-size: 12px; color: rgba(255,255,255,.6); letter-spacing: .8px; text-transform: uppercase; font-weight: 500; pointer-events: none; background: rgba(0,0,0,.35); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.12); padding: 8px 16px; border-radius: 20px; transition: color 0.4s, border-color 0.4s; }
+    .hero:hover .hero-lights-hint { color: var(--gold); border-color: rgba(212,162,0,.4); }
+    .hero-lights-hint span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.4); display:inline-block; transition:background 0.4s, box-shadow 0.4s; }
+    .hero:hover .hero-lights-hint span { background: var(--gold-bright); box-shadow: 0 0 10px var(--gold-bright); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+
+    /* ── SECTION BASE ── */
+    section { padding: 100px 48px; }
+    .hero-section { padding-bottom: 0; }
+    .app-section { padding-top: 0; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+
+    /* ── SERVICES — Blacklane scroll-story ── */
+    /* Override global section padding — the story needs zero outer padding */
+    .services-section { background: #f7f4ef; padding: 0; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+
+    /* ─ Scroll story: 160vh = Maximum tight flow ─ */
+    .scroll-story {
+      position: relative;
+      height: 160vh;
+    }
+    /* ─ Sticky viewport window — clipped, always at top ─ */
+    .sticky-wrap {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* ─ Both panels sit absolutely inside the sticky window ─ */
+    .story-panel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+    #panel-title { transform: translateY(100%); z-index: 1; }
+    #panel-cards { transform: translateY(100%); z-index: 2; }
+
+    /* ─ Gold title panel ─ */
+    .panel-title {
+      background: #C9A84C;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 48px;
+    }
+    .panel-title h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 9vw, 120px);
+      color: #1a1a1a;
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -3px;
+      margin: 0;
+    }
+    .panel-title p {
+      font-size: clamp(16px, 1.8vw, 21px);
+      color: rgba(26,26,26,.65);
+      margin: 20px 0 0;
+    }
+    .panel-title-line {
+      width: 48px; height: 2px;
+      background: rgba(26,26,26,0.35);
+      margin: 24px auto 0;
+    }
+
+    /* ─ Cards panel — fills 100vh, centers carousel ─ */
+    .panel-cards {
+      background: #f7f4ef;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 0 16px;
+    }
+    /* ─ Carousel track inside panel-cards ─ */
+    .apl-track-wrap { position: relative; width: 100%; }
+    .apl-track {
+      display: flex;
+      overflow-x: scroll;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .apl-track::-webkit-scrollbar { display: none; }
+    .apl-track-inner {
+      display: flex;
+      gap: 20px;
+      padding: 8px 48px 8px;
+    }
+    /* 3 cards visible at once */
+    .apl-card-wrap {
+      flex: 0 0 calc((100vw - 136px) / 3);
+      max-width: 420px;
+      height: clamp(280px, 36vw, 440px);
+      border-radius: 20px;
+    }
+    .apl-card {
+      position: relative; display: block;
+      width: 100%; height: 100%;
+      border-radius: 20px; overflow: hidden;
+      cursor: pointer; background: #111827;
+      border: none; padding: 0;
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s;
+    }
+    .apl-card:hover { transform: scale(1.03); box-shadow: 0 20px 50px rgba(0,0,0,.22); }
+    .apl-card-top-grad {
+      pointer-events: none; position: absolute; inset: 0; z-index: 30;
+      background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 45%);
+    }
+    .apl-card-meta {
+      position: absolute; top: 0; left: 0; right: 0;
+      z-index: 40; padding: 24px 24px 0;
+    }
+    .apl-card-tag {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1.4px; text-transform: uppercase;
+      color: rgba(255,255,255,.82); margin: 0 0 8px;
+    }
+    .apl-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(18px, 2vw, 28px);
+      font-weight: 400; color: #fff;
+      line-height: 1.2; margin: 0; max-width: 280px;
+    }
+    .apl-card-img {
+      position: absolute; inset: 0; z-index: 10;
+      width: 100%; height: 100%; object-fit: cover;
+      transition: filter 0.6s ease, transform 0.5s cubic-bezier(0.16,1,0.3,1);
+      filter: blur(10px);
+    }
+    .apl-card-img.loaded { filter: none; }
+    .apl-card:hover .apl-card-img { transform: scale(1.06); }
+
+    /* ─ Arrow nav ─ */
+    .apl-nav {
+      display: flex; justify-content: flex-end;
+      gap: 8px; padding: 16px 48px 0;
+    }
+    .apl-nav-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #1a1a1a; border: none; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .apl-nav-btn:disabled { opacity: 0.25; cursor: default; }
+    .apl-nav-btn:not(:disabled):hover { background: var(--gold); transform: scale(1.1); }
+    .apl-nav-btn svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .apl-nav-btn:not(:disabled):hover svg { stroke: #1a1a1a; }
+
+
+
+
+    /* ─ Full-screen expanded overlay ─ */
+    .apl-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .apl-overlay.open { opacity: 1; pointer-events: all; }
+    .apl-overlay-bg { position: fixed; inset: 0; width: 100%; height: 100%; background: rgba(0,0,0,.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .apl-overlay-inner { position: relative; z-index: 60; max-width: 896px; margin: 40px auto; border-radius: 24px; background: #fff; padding: 16px; font-family: 'Inter', sans-serif; transform: translateY(20px); opacity: 0; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s; }
+    .apl-overlay.open .apl-overlay-inner { transform: translateY(0); opacity: 1; }
+    .apl-overlay-close { position: sticky; top: 16px; display: flex; justify-content: flex-end; z-index: 10; }
+    .apl-overlay-close-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #000; border: none; cursor: pointer; margin-left: auto; transition: background 0.2s; }
+    .apl-overlay-close-btn:hover { background: #222; }
+    .apl-overlay-close-btn svg { width: 24px; height: 24px; stroke: #e5e5e5; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .apl-overlay-category { font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin: 0; }
+    .apl-overlay-title { margin: 12px 0 0; font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 400; color: #1a1a1a; line-height: 1.2; }
+    @media (min-width: 768px) { .apl-overlay-title { font-size: 48px; } }
+    .apl-overlay-content { padding: 32px 0; }
+    .apl-content-block { background: #F5F5F7; border-radius: 24px; padding: 40px; margin-bottom: 16px; }
+    .apl-content-block p { font-size: 16px; color: #525252; line-height: 1.75; max-width: 48rem; margin: 0 auto 24px; }
+    @media (min-width: 768px) { .apl-content-block p { font-size: 20px; } }
+    .apl-content-block p strong { font-weight: 700; color: #1a1a1a; }
+    .apl-content-block img { width: 100%; max-width: 480px; height: auto; margin: 0 auto; display: block; object-fit: contain; }
+    .btn-outline { display: inline-block; border: 1.5px solid var(--gold); color: var(--gold); border-radius: 40px; padding: 10px 26px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.2s, color 0.2s; cursor: pointer; background: none; font-family: 'Inter', sans-serif; }
+    .btn-outline:hover { background: var(--gold); color: #1a1a1a; }
+
+    /* ── APP SECTION ── */
+    .app-section { background: var(--dark); padding: 100px 48px; }
+    .app-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .app-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px,4vw,54px); font-weight: 400; margin-bottom: 20px; color: #fff; }
+    .app-inner p { font-size: 18px; color: rgba(255,255,255,.6); margin-bottom: 32px; line-height: 1.7; }
+    .app-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+    .app-btn { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: #fff; border-radius: 12px; padding: 12px 20px; text-decoration: none; font-size: 14px; font-weight: 500; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+    .app-btn:hover { background: rgba(212,162,0,.15); border-color: rgba(212,162,0,.4); color: var(--gold); }
+    .app-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* Phone mockup */
+    .phone-mockup-wrap { display: flex; justify-content: center; align-items: center; }
+    .phone-frame { width: 260px; height: 520px; background: var(--dark-2); border-radius: 40px; border: 2px solid rgba(255,255,255,.1); position: relative; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04) inset; }
+    .phone-notch { width: 80px; height: 22px; background: var(--dark-2); border-radius: 0 0 14px 14px; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 10; border: 2px solid rgba(255,255,255,.1); border-top: none; }
+    .phone-screen { padding: 32px 16px 16px; height: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .phone-status { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,.5); font-weight: 600; padding: 0 4px; }
+    .phone-header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+    .phone-header span:first-child { font-family: 'Playfair Display', serif; font-size: 18px; color: #fff; font-weight: 400; }
+    .phone-header span:last-child { font-size: 11px; color: var(--gold); font-weight: 600; }
+    .phone-map { flex: 1; border-radius: 16px; background: #111827; position: relative; overflow: hidden; }
+    .phone-map::before { content:''; position:absolute; inset:0; background-image: linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px); background-size: 22px 22px; }
+    .phone-map::after { content:''; position:absolute; inset:0; background: linear-gradient(35deg,transparent 42%,rgba(255,255,255,.05) 42%,rgba(255,255,255,.05) 54%,transparent 54%), linear-gradient(-25deg,transparent 38%,rgba(255,255,255,.04) 38%,rgba(255,255,255,.04) 50%,transparent 50%); }
+    .phone-pin { position:absolute; top:42%; left:52%; width:22px; height:22px; background:var(--gold); border-radius:50% 50% 50% 0; transform:translate(-50%,-50%) rotate(-45deg); box-shadow:0 0 0 5px rgba(212,162,0,.2); }
+    .phone-car-marker { position:absolute; bottom:28%; right:28%; font-size:18px; }
+    .phone-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px; }
+    .phone-card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .phone-card-row:last-child { margin-bottom: 0; }
+    .phone-card-label { font-size: 10px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+    .phone-card-value { font-size: 12px; color: #fff; font-weight: 500; }
+    .phone-eta { background: var(--gold); color: #1a1a1a; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+
+    /* ── EXPERIENCE ── */
+    .experience-section { background: #f5f0eb; padding: 100px 48px; }
+    .experience-inner { max-width: 1200px; margin: 0 auto; text-align: center; }
+    .experience-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(40px,6vw,80px); font-weight: 400; color: #1a1a1a; margin-bottom: 20px; letter-spacing: -1px; }
+    .experience-inner .subtitle { font-size: 20px; color: #666; max-width: 640px; margin: 0 auto 60px; line-height: 1.65; }
+    .experience-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .exp-card { background: #fff; border-radius: 20px; padding: 40px 32px; text-align: left; position: relative; overflow: hidden; transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+    .exp-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.08); }
+    .exp-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); }
+    .exp-icon { font-size: 32px; margin-bottom: 20px; display: block; }
+    .exp-card h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: #1a1a1a; margin-bottom: 12px; font-weight: 400; }
+    .exp-card p { font-size: 15px; color: #666; line-height: 1.65; }
+
+    /* ── EXCELLENCE ── */
+    .excellence-section { background: var(--dark); padding: 100px 48px; }
+    .excellence-inner { max-width: 1200px; margin: 0 auto; text-align: center; }
+    .excellence-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(36px,5vw,68px); font-weight: 400; margin-bottom: 16px; color: #fff; }
+    .excellence-inner .subtitle { font-size: 18px; color: rgba(255,255,255,.5); margin-bottom: 64px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; border: 1px solid rgba(255,255,255,.08); border-radius: 20px; overflow: hidden; }
+    .stat-item { padding: 48px 40px; border-right: 1px solid rgba(255,255,255,.08); text-align: left; transition: background 0.2s; }
+    .stat-item:hover { background: rgba(255,255,255,.03); }
+    .stat-item:last-child { border-right: none; }
+    .stat-number { font-family: 'Playfair Display', serif; font-size: clamp(52px,6vw,84px); font-weight: 400; color: var(--gold); line-height: 1; margin-bottom: 12px; }
+    .stat-number sup { font-size: .45em; vertical-align: super; }
+    .stat-item h3 { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+    .stat-item p { font-size: 14px; color: rgba(255,255,255,.4); line-height: 1.6; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-section { background: #f7f4ef; padding: 100px 48px; }
+    .testimonials-inner { max-width: 1200px; margin: 0 auto; }
+    .testimonials-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px,4vw,56px); font-weight: 400; color: #1a1a1a; margin-bottom: 60px; text-align: center; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+    .testimonial-card { background: #fff; border-radius: 20px; padding: 36px 32px; box-shadow: 0 2px 16px rgba(0,0,0,.05); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s; }
+    .testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.08); }
+    .testimonial-stars { color: var(--gold); font-size: 16px; letter-spacing: 2px; margin-bottom: 16px; }
+    .testimonial-text { font-size: 15px; color: #444; line-height: 1.7; margin-bottom: 24px; font-style: italic; }
+    .testimonial-text::before { content: '\201C'; }
+    .testimonial-text::after  { content: '\201D'; }
+    .testimonial-author { display: flex; align-items: center; gap: 14px; }
+    .testimonial-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--dark), #2a3050); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--gold); font-weight: 700; flex-shrink: 0; font-family: 'Playfair Display', serif; }
+    .testimonial-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+    .testimonial-meta { font-size: 12px; color: #999; margin-top: 2px; }
+
+    /* ── SUSTAINABILITY ── */
+    .sustainability-section { background: var(--dark-2); padding: 80px 48px; text-align: center; }
+    .sustainability-section h2 { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 400; margin-bottom: 8px; color: #fff; }
+    .sustainability-section .sub { font-size: 15px; color: rgba(255,255,255,.4); margin-bottom: 52px; }
+    .partner-logos { max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    .partner-logo { flex: 1; padding: 0 48px; text-align: center; border-right: 1px solid rgba(255,255,255,.08); }
+    .partner-logo:last-child { border-right: none; }
+    .partner-logo .logo-text { display: block; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.4); letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.6; transition: color 0.2s; }
+    .partner-logo:hover .logo-text { color: rgba(255,255,255,.75); }
+
+    /* ── FOOTER ── */
+    footer { background: #000; border-top: 1px solid rgba(255,255,255,.06); padding: 64px 48px 32px; }
+    .footer-top { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 200px repeat(4,1fr); gap: 40px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .footer-brand .logo-link { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; text-decoration: none; }
+    .footer-brand .logo-link img { height: 44px; width: auto; mix-blend-mode: screen; }
+    .footer-store-btns { display: flex; flex-direction: column; gap: 12px; }
+    .footer-store-btn { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 12px; text-decoration: none; transition: background 0.2s; }
+    .footer-store-btn:hover { background: rgba(255,255,255,.1); }
+    .footer-col h4 { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.9); margin-bottom: 16px; letter-spacing: .8px; text-transform: uppercase; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 10px; }
+    .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,.4); text-decoration: none; transition: color 0.2s; }
+    .footer-col ul li a:hover { color: var(--gold); }
+    .footer-bottom { max-width: 1200px; margin: 32px auto 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-bottom p { font-size: 13px; color: rgba(255,255,255,.3); }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a { font-size: 13px; color: rgba(255,255,255,.35); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+    .social-links { display: flex; gap: 16px; }
+    .social-links a { font-size: 13px; color: rgba(255,255,255,.35); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .social-links a:hover { color: var(--gold); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .testimonials-grid { grid-template-columns: 1fr 1fr; }
+      .experience-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      header { padding: 16px 20px; }
+      nav { display: none; }
+      .hamburger { display: flex; }
+      section, .services-section, .app-section, .experience-section, .excellence-section, .sustainability-section { padding: 64px 20px; }
+      .app-inner { grid-template-columns: 1fr; gap: 48px; }
+      .phone-mockup-wrap { display: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .stat-item:last-child { border-bottom: none; }
+      .booking-bar { flex-wrap: wrap; padding: 16px; }
+      .booking-field, .booking-field-date, .booking-field-select, .booking-field-duration { min-width: 140px; padding: 8px 12px; }
+      .booking-divider { display: none; }
+      .booking-btn-wrap { border-left: none; padding-left: 0; margin-left: 0; width: 100%; }
+      .booking-btn-wrap .btn-primary { width: 100%; text-align: center; }
+    }
+    @media (max-width: 700px) {
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .experience-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .footer-top { grid-template-columns: 1fr; }
+      .partner-logos { flex-direction: column; gap: 28px; }
+      .partner-logo { border-right: none; border-bottom: 1px solid rgba(255,255,255,.06); padding: 0 0 28px; }
+      .partner-logo:last-child { border-bottom: none; padding-bottom: 0; }
+      .hero { padding-top: 160px; }
+      .hero-lights-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="taz-loader">
+    <img src="brand_assets/logo.png" alt="TAZ"/>
+    <div class="loader-text">Your Ride, Our Priority</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="site-header">
+    <a href="#" class="logo" aria-label="TAZ">
+      <img src="brand_assets/logo.png" alt="TAZ logo"/>
+    </a>
+
+    <nav>
+      <div class="nav-item">
+        <button class="nav-btn" id="nav-services">Our services <span class="chevron"></span></button>
+        <div class="nav-dropdown" id="dd-services">
+          <a href="#" class="nav-drop-item">Hourly hire</a>
+          <a href="#" class="nav-drop-item">City-to-city rides</a>
+          <a href="#" class="nav-drop-item">Airport transfers</a>
+          <a href="#" class="nav-drop-item">Chauffeur service</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-btn" id="nav-business">For business <span class="chevron"></span></button>
+        <div class="nav-dropdown" id="dd-business">
+          <a href="#" class="nav-drop-item">Overview</a>
+          <a href="#" class="nav-drop-item">Corporations</a>
+          <a href="#" class="nav-drop-item">Travel agencies</a>
+        </div>
+      </div>
+      <a href="#">For chauffeurs</a>
+      <div class="nav-item">
+        <button class="nav-btn" id="nav-help">Help <span class="chevron"></span></button>
+        <div class="nav-dropdown help-menu" id="dd-help">
+          <div class="help-left">
+            <p class="help-section-title">Getting started</p>
+            <a href="#" class="help-faq-item">What vehicles does TAZ use?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">What cities does TAZ operate in?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">How do I find out the luggage capacity?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">What if my flight or train is delayed?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-view-all">View all getting started articles →</a>
+            <p class="help-section-title">Manage bookings</p>
+            <a href="#" class="help-faq-item">How can I make changes to my booking?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">How do I add an offer code?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">What is the cancellation policy?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-view-all">View all manage bookings articles →</a>
+            <p class="help-section-title">Billing and payments</p>
+            <a href="#" class="help-faq-item">Do I need to tip the chauffeur?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">Which payment options are available?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-faq-item">Can I change my payment method?<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+            <a href="#" class="help-view-all">View all billing articles →</a>
+          </div>
+          <div class="help-right">
+            <a href="#" class="help-card"><span class="help-card-icon">ⓘ</span><div class="help-card-title">Getting started</div><div class="help-card-desc">All you need before booking.</div></a>
+            <a href="#" class="help-card"><span class="help-card-icon">✏️</span><div class="help-card-title">Manage bookings</div><div class="help-card-desc">Changes and cancellations.</div></a>
+            <a href="#" class="help-card"><span class="help-card-icon">$</span><div class="help-card-title">Billing &amp; payments</div><div class="help-card-desc">Common payment questions.</div></a>
+            <a href="#" class="help-card"><span class="help-card-icon">👤</span><div class="help-card-title">My account</div><div class="help-card-desc">All about your account.</div></a>
+            <a href="#" class="help-card"><span class="help-card-icon">🛡️</span><div class="help-card-title">Your safety</div><div class="help-card-desc">Safe travels, always.</div></a>
+            <a href="#" class="help-card"><span class="help-card-icon">🚗</span><div class="help-card-title">On-demand</div><div class="help-card-desc">Hailing in select cities.</div></a>
+            <div class="help-chat-bar">
+              <p>Can't find what you're looking for?</p>
+              <button class="help-chat-btn">Chat with us</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-btn" id="nav-lang">
+          <svg style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:2px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="lang-label">English</span> <span class="chevron"></span>
+        </button>
+        <div class="nav-dropdown lang-menu" id="dd-lang">
+          <div class="lang-option active" data-lang="English">English</div>
+          <div class="lang-option" data-lang="Français">Français</div>
+          <div class="lang-option" data-lang="Deutsch">Deutsch</div>
+          <div class="lang-option" data-lang="Español">Español</div>
+          <div class="lang-option" data-lang="Italiano">Italiano</div>
+          <div class="lang-option" data-lang="Português">Português</div>
+          <div class="lang-option" data-lang="العربية">العربية</div>
+          <div class="lang-option" data-lang="中文">中文</div>
+          <div class="lang-option" data-lang="日本語">日本語</div>
+        </div>
+      </div>
+      <button class="nav-btn btn-signin">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        Sign in
+      </button>
+    </nav>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- MOBILE NAV -->
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#">Our services</a>
+    <a href="#">For business</a>
+    <a href="#">For chauffeurs</a>
+    <a href="#">Help</a>
+    <button class="nav-btn mobile-signin">Sign in</button>
+  </div>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <img class="hero-bg hero-bg-off" src="brand_assets/lights-off.jpeg" alt=""/>
+      <img class="hero-bg hero-bg-on"  src="brand_assets/lights-on.jpeg"  alt=""/>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1>Your chauffeur awaits.</h1>
+        <div class="trip-toggle">
+          <input type="radio" name="trip" id="one-way" checked/>
+          <label for="one-way">One way</label>
+          <input type="radio" name="trip" id="by-hour"/>
+          <label for="by-hour">By the hour</label>
+        </div>
+        <div class="booking-bar">
+          <div class="booking-field">
+            <label>Pickup location</label>
+            <input type="text" placeholder="Address, airport, hotel, …"/>
+          </div>
+          <div class="booking-divider" id="dropoff-divider"></div>
+          <div class="booking-field" id="dropoff-field">
+            <label>Drop-off location</label>
+            <input type="text" placeholder="Address, airport, hotel, …"/>
+          </div>
+          <div class="booking-field-duration" id="duration-field" style="display:none;">
+            <label>Duration</label>
+            <select>
+              <option>2 hours</option><option>3 hours</option><option>4 hours</option>
+              <option>5 hours</option><option>6 hours</option><option>8 hours</option>
+              <option>10 hours</option><option>12 hours</option><option>Full day (24h)</option>
+            </select>
+          </div>
+          <div class="booking-divider"></div>
+          <div class="booking-field-date" id="date-picker-wrap">
+            <label>Date</label>
+            <button class="picker-trigger" id="date-trigger" type="button">
+              <span id="date-display">Select a date</span>
+              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="picker-dropdown cal-dropdown" id="cal-dropdown">
+              <div class="cal-header">
+                <button class="cal-nav" id="cal-prev" type="button">&#8249;</button>
+                <span class="cal-month-label" id="cal-month-label"></span>
+                <button class="cal-nav" id="cal-next" type="button">&#8250;</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+          </div>
+          <div class="booking-divider"></div>
+          <div class="booking-field-select" id="time-picker-wrap">
+            <label>Pickup time</label>
+            <button class="picker-trigger" id="time-trigger" type="button">
+              <span id="time-display">12:30 PM</span>
+              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="picker-dropdown time-dropdown" id="time-dropdown">
+              <div class="time-list" id="time-list"></div>
+            </div>
+          </div>
+          <div class="booking-btn-wrap">
+            <button class="btn-primary">View options</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-lights-hint">
+        <span></span> Hover to see the difference
+      </div>
+    </section>
+
+    <!-- SERVICES — Blacklane scroll-story -->
+    <section class="services-section" id="services">
+      <!--
+        .scroll-story = 300vh tall container (3 phases × 100vh)
+        .sticky-wrap  = viewport window that stays at top:0
+        #panel-title  = gold slide, enters first
+        #panel-cards  = cream cards slide, enters second
+      -->
+      <div class="scroll-story" id="scroll-story">
+        <div class="sticky-wrap">
+
+          <!-- Panel 1: Gold title -->
+          <div class="story-panel panel-title" id="panel-title">
+            <h2>Arrive at your best.</h2>
+            <p>Effortless journeys, tailored to you.</p>
+            <div class="panel-title-line"></div>
+          </div>
+
+          <!-- Panel 2: Cards carousel -->
+          <div class="story-panel panel-cards" id="panel-cards">
+            <div class="apl-track-wrap">
+              <div class="apl-track" id="apl-track">
+                <div class="apl-track-inner" id="apl-track-inner">
+
+                  <div class="apl-card-wrap" data-index="0">
+                    <button class="apl-card">
+                      <div class="apl-card-top-grad"></div>
+                      <div class="apl-card-meta">
+                        <p class="apl-card-tag">Airport Transfers</p>
+                        <p class="apl-card-title">Smooth landings,<br>every time.</p>
+                      </div>
+                      <img class="apl-card-img" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&auto=format&fit=crop" alt="Airport transfers"/>
+                    </button>
+                  </div>
+
+                  <div class="apl-card-wrap" data-index="1">
+                    <button class="apl-card">
+                      <div class="apl-card-top-grad"></div>
+                      <div class="apl-card-meta">
+                        <p class="apl-card-tag">Hourly &amp; Full Day Hire</p>
+                        <p class="apl-card-title">Seize the day.</p>
+                      </div>
+                      <img class="apl-card-img" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop" alt="Hourly hire"/>
+                    </button>
+                  </div>
+
+                  <div class="apl-card-wrap" data-index="2">
+                    <button class="apl-card">
+                      <div class="apl-card-top-grad"></div>
+                      <div class="apl-card-meta">
+                        <p class="apl-card-tag">City-to-City</p>
+                        <p class="apl-card-title">Between cities,<br>done better.</p>
+                      </div>
+                      <img class="apl-card-img" src="https://images.unsplash.com/photo-1465447142348-e9952c393450?w=800&auto=format&fit=crop" alt="City to city"/>
+                    </button>
+                  </div>
+
+                  <div class="apl-card-wrap" data-index="3">
+                    <button class="apl-card">
+                      <div class="apl-card-top-grad"></div>
+                      <div class="apl-card-meta">
+                        <p class="apl-card-tag">Enterprise &amp; Agency</p>
+                        <p class="apl-card-title">Corporate travel,<br>simplified.</p>
+                      </div>
+                      <img class="apl-card-img" src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop" alt="Corporate travel"/>
+                    </button>
+                  </div>
+
+                  <div class="apl-card-wrap" data-index="4">
+                    <button class="apl-card">
+                      <div class="apl-card-top-grad"></div>
+                      <div class="apl-card-meta">
+                        <p class="apl-card-tag">Chauffeur Service</p>
+                        <p class="apl-card-title">White-glove<br>at every mile.</p>
+                      </div>
+                      <img class="apl-card-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop" alt="Chauffeur service"/>
+                    </button>
+                  </div>
+
+                  <div class="apl-card-wrap" data-index="5">
+                    <button class="apl-card">
+                      <div class="apl-card-top-grad"></div>
+                      <div class="apl-card-meta">
+                        <p class="apl-card-tag">Long Distance</p>
+                        <p class="apl-card-title">The road,<br>reimagined.</p>
+                      </div>
+                      <img class="apl-card-img" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&auto=format&fit=crop" alt="Long distance"/>
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+              <div class="apl-nav">
+                <button class="apl-nav-btn" id="apl-prev" disabled aria-label="Scroll left">
+                  <svg viewBox="0 0 24 24"><polyline points="19 12 5 12"/><polyline points="12 5 5 12 12 19"/></svg>
+                </button>
+                <button class="apl-nav-btn" id="apl-next" aria-label="Scroll right">
+                  <svg viewBox="0 0 24 24"><polyline points="5 12 19 12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </div><!-- /panel-cards -->
+
+        </div><!-- /sticky-wrap -->
+      </div><!-- /scroll-story -->
+    </section>
+
+    <!-- FULL-SCREEN EXPANDED OVERLAY -->
+    <div class="apl-overlay" id="apl-overlay">
+      <div class="apl-overlay-bg" id="apl-overlay-bg"></div>
+      <div class="apl-overlay-inner" id="apl-overlay-inner">
+        <div class="apl-overlay-close">
+          <button class="apl-overlay-close-btn" id="apl-close" aria-label="Close">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <p class="apl-overlay-category" id="apl-ov-cat"></p>
+        <p class="apl-overlay-title" id="apl-ov-title"></p>
+        <div class="apl-overlay-content" id="apl-ov-content"></div>
+      </div>
+    </div>
+
+    <!-- APP SECTION -->
+    <section class="app-section">
+      <div class="app-inner">
+        <div class="reveal">
+          <h2>We move with you.</h2>
+          <p>Have all your journeys in the palm of your hand with the TAZ app. Book, track, and manage every ride.</p>
+          <div class="app-buttons">
+            <a href="#" class="app-btn">
+              <svg viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.33.07 2.26.78 3.02.8.97-.17 1.89-.92 3.1-.84 1.45.07 2.55.69 3.25 1.74-3.09 1.87-2.57 6.16.86 7.38-.57 1.64-1.34 3.26-2.23 3.8zM12.05 7.37c-.13-2.76 2.19-5.04 4.77-5.37.32 3.13-2.88 5.43-4.77 5.37z"/></svg>
+              App Store
+            </a>
+            <a href="#" class="app-btn">
+              <svg viewBox="0 0 24 24"><path d="M3.18 23.76c.28.16.6.17.89.05l12.6-7.28-2.55-2.54-10.94 9.77zm14.7-8.49L5.42 22.05l-2.03-1.17 9.46-8.56 5.03 2.95zM2.25 1.42C2.09 1.7 2 2.04 2 2.42v19.16c0 .38.09.72.25 1l10.03-10.13L2.25 1.42zM17.88 8.74l-2.68-1.55L3.18.24c-.29-.13-.61-.12-.89.05l10.7 10.69 4.89-2.24z"/></svg>
+              Google Play
+            </a>
+          </div>
+        </div>
+        <div class="phone-mockup-wrap reveal reveal-delay-2">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span>●●●</span></div>
+              <div class="phone-header"><span>TAZ</span><span>Berlin</span></div>
+              <div class="phone-map">
+                <div class="phone-pin"></div>
+                <div class="phone-car-marker">🚗</div>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-row">
+                  <div>
+                    <div class="phone-card-label">Your driver</div>
+                    <div class="phone-card-value">Ahmad K. · Mercedes V-Class</div>
+                  </div>
+                  <div class="phone-eta">3 min</div>
+                </div>
+                <div class="phone-card-row">
+                  <div class="phone-card-label" style="color:var(--gold);">★★★★★ 4.9</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,.35);">Tap to track</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP IN BREATHE OUT -->
+    <section class="experience-section">
+      <div class="experience-inner">
+        <h2 class="reveal">Step in. Breathe out.</h2>
+        <p class="subtitle reveal reveal-delay-1">Thoughtful details and discreet service transform every journey into your personal sanctuary.</p>
+        <div class="experience-grid">
+          <div class="exp-card reveal reveal-delay-1">
+            <span class="exp-icon">🚪</span>
+            <h3>A welcome like no other</h3>
+            <p>The door is opened for you. Your luggage is stowed. Everything is taken care of before you say a word.</p>
+          </div>
+          <div class="exp-card reveal reveal-delay-2">
+            <span class="exp-icon">🎵</span>
+            <h3>You set the tone</h3>
+            <p>Sit back and relax. Music, temperature, and conversation will be adjusted entirely to your preferences.</p>
+          </div>
+          <div class="exp-card reveal reveal-delay-3">
+            <span class="exp-icon">⚡</span>
+            <h3>Recharge your batteries</h3>
+            <p>Stay connected on the go with universal chargers for iOS and Android. Wi-Fi on select vehicles.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPECT EXCELLENCE -->
+    <section class="excellence-section">
+      <div class="excellence-inner">
+        <h2 class="reveal">Expect excellence.</h2>
+        <p class="subtitle reveal reveal-delay-1">Leave every ride refreshed and ready for what's next.</p>
+        <div class="stats-grid">
+          <div class="stat-item reveal reveal-delay-1">
+            <div class="stat-number">500<sup>+</sup></div>
+            <h3>Cities worldwide</h3>
+            <p>Expert local chauffeurs wherever you need to go</p>
+          </div>
+          <div class="stat-item reveal reveal-delay-2">
+            <div class="stat-number">4.9<sup>★</sup></div>
+            <h3>Average rating</h3>
+            <p>Consistently rated by thousands of passengers globally</p>
+          </div>
+          <div class="stat-item reveal reveal-delay-3">
+            <div class="stat-number">24<sup>/7</sup></div>
+            <h3>Always available</h3>
+            <p>Round-the-clock service and customer support</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials-section">
+      <div class="testimonials-inner">
+        <p class="eyebrow reveal" style="text-align:center;">What our riders say</p>
+        <h2 class="reveal reveal-delay-1">Trusted by thousands.</h2>
+        <div class="testimonials-grid">
+          <div class="testimonial-card reveal reveal-delay-1">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">Absolutely flawless from start to finish. The chauffeur was waiting when I landed, despite my flight being delayed. This is how travel should feel.</p>
+            <div class="testimonial-author">
+              <div class="testimonial-avatar">S</div>
+              <div>
+                <div class="testimonial-name">Sophie M.</div>
+                <div class="testimonial-meta">Business traveller · London</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card reveal reveal-delay-2">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">I use TAZ for every client meeting. The experience is so polished — it genuinely impresses my guests before they've walked in the door.</p>
+            <div class="testimonial-author">
+              <div class="testimonial-avatar">R</div>
+              <div>
+                <div class="testimonial-name">Rashid A.</div>
+                <div class="testimonial-meta">CEO · Dubai</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card reveal reveal-delay-3">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">The hourly hire option is a game-changer when I have a packed schedule in a new city. My driver knew every shortcut — I never missed an appointment.</p>
+            <div class="testimonial-author">
+              <div class="testimonial-avatar">L</div>
+              <div>
+                <div class="testimonial-name">Lena B.</div>
+                <div class="testimonial-meta">Consultant · Berlin</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUSTAINABILITY -->
+    <section class="sustainability-section">
+      <h2 class="reveal">Our sustainability partners</h2>
+      <p class="sub reveal reveal-delay-1">Committed to a greener tomorrow</p>
+      <div class="partner-logos reveal reveal-delay-2">
+        <div class="partner-logo"><span class="logo-text">The Climate Pledge</span></div>
+        <div class="partner-logo"><span class="logo-text">Leaders for Climate Action</span></div>
+        <div class="partner-logo"><span class="logo-text">South Pole</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="logo-link">
+          <img src="brand_assets/logo.png" alt="TAZ"/>
+        </a>
+        <div class="footer-store-btns">
+          <a href="#" class="footer-store-btn">▶ App Store</a>
+          <a href="#" class="footer-store-btn">▶ Google Play</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">How it works</a></li>
+          <li><a href="#">Career</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Green initiatives</a></li>
+          <li><a href="#">Become a chauffeur</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>For Business</h4>
+        <ul>
+          <li><a href="#">Overview</a></li>
+          <li><a href="#">Corporations</a></li>
+          <li><a href="#">Travel agencies</a></li>
+          <li><a href="#">Strategic partnerships</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Top cities</h4>
+        <ul>
+          <li><a href="#">New York</a></li>
+          <li><a href="#">London</a></li>
+          <li><a href="#">Berlin</a></li>
+          <li><a href="#">Los Angeles</a></li>
+          <li><a href="#">Paris</a></li>
+          <li><a href="#">All cities</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#">City-to-city rides</a></li>
+          <li><a href="#">Limousine service</a></li>
+          <li><a href="#">Chauffeur service</a></li>
+          <li><a href="#">Private car service</a></li>
+          <li><a href="#">Airport transfer</a></li>
+          <li><a href="#">All countries</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>©2026 TAZ. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#">Terms</a>
+        <a href="#">Privacy policy</a>
+        <a href="#">Legal notice</a>
+        <a href="#">Accessibility</a>
+      </div>
+      <div class="social-links">
+        <a href="#">LinkedIn</a>
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">TikTok</a>
+        <a href="#">YouTube</a>
+        <a href="#">X</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ── ENGINE SOUND ── */
+    let soundPlayed = false;
+    document.addEventListener('click', function onFirst() {
+      if (soundPlayed) return; soundPlayed = true;
+      document.removeEventListener('click', onFirst);
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(80, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 1);
+        osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 2);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.5);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.5);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 2.8);
+      } catch(e) {}
+    });
+
+    /* ── LOGO PARALLAX ── */
+    const logoEl = document.querySelector('.logo img');
+    document.addEventListener('mousemove', e => {
+      const x = (window.innerWidth / 2 - e.clientX) / 60;
+      const y = (window.innerHeight / 2 - e.clientY) / 60;
+      if (logoEl) logoEl.style.transform = `perspective(400px) rotateY(${x}deg) rotateX(${y}deg) scale(1)`;
+    });
+
+    /* ── SCROLL HEADER ── */
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 80));
+
+    /* ── HAMBURGER ── */
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobile-nav');
+    hamburger.addEventListener('click', e => {
+      e.stopPropagation();
+      hamburger.classList.toggle('open');
+      mobileNav.classList.toggle('open');
+      document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    });
+    mobileNav.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        mobileNav.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    /* ── TRIP TYPE TOGGLE ── */
+    document.querySelectorAll('input[name="trip"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const isHourly = radio.id === 'by-hour';
+        document.getElementById('dropoff-field').style.display    = isHourly ? 'none' : '';
+        document.getElementById('dropoff-divider').style.display  = isHourly ? 'none' : '';
+        document.getElementById('duration-field').style.display   = isHourly ? 'flex' : 'none';
+      });
+    });
+
+    /* ── NAV DROPDOWNS ── */
+    const navItems = [
+      { btn: 'nav-services', dd: 'dd-services' },
+      { btn: 'nav-business', dd: 'dd-business' },
+      { btn: 'nav-help',     dd: 'dd-help'     },
+      { btn: 'nav-lang',     dd: 'dd-lang'     },
+    ];
+    function closeAllNav() {
+      navItems.forEach(({ btn, dd }) => {
+        document.getElementById(dd)?.classList.remove('open');
+        document.getElementById(btn)?.classList.remove('open');
+      });
+    }
+    navItems.forEach(({ btn, dd }) => {
+      const btnEl = document.getElementById(btn);
+      const ddEl  = document.getElementById(dd);
+      if (!btnEl || !ddEl) return;
+      btnEl.addEventListener('click', e => {
+        e.stopPropagation();
+        const isOpen = ddEl.classList.contains('open');
+        closeAllNav();
+        if (!isOpen) { ddEl.classList.add('open'); btnEl.classList.add('open'); }
+      });
+      ddEl.addEventListener('click', e => e.stopPropagation());
+    });
+
+    document.querySelectorAll('.lang-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.lang-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        document.getElementById('lang-label').textContent = opt.dataset.lang;
+        closeAllNav();
+      });
+    });
+
+    /* ── CALENDAR ── */
+    const DAYS   = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    let calDate = new Date(), selectedDate = null;
+    const dateTrigger   = document.getElementById('date-trigger');
+    const dateDisplay   = document.getElementById('date-display');
+    const calDropdown   = document.getElementById('cal-dropdown');
+    const calMonthLabel = document.getElementById('cal-month-label');
+    const calGrid       = document.getElementById('cal-grid');
+
+    function renderCalendar() {
+      const y = calDate.getFullYear(), m = calDate.getMonth();
+      calMonthLabel.textContent = `${MONTHS[m]} ${y}`;
+      calGrid.innerHTML = '';
+      DAYS.forEach(d => { const el = document.createElement('div'); el.className = 'cal-dow'; el.textContent = d; calGrid.appendChild(el); });
+      const sep = document.createElement('div'); sep.className = 'cal-sep'; calGrid.appendChild(sep);
+      const firstDay = new Date(y,m,1).getDay(), daysInMonth = new Date(y,m+1,0).getDate();
+      const today = new Date();
+      for (let i = 0; i < firstDay; i++) { const el = document.createElement('button'); el.className = 'cal-day empty'; calGrid.appendChild(el); }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const el = document.createElement('button'); el.className = 'cal-day'; el.textContent = d;
+        const thisDate = new Date(y,m,d);
+        if (thisDate < new Date(today.getFullYear(),today.getMonth(),today.getDate())) el.classList.add('disabled');
+        if (today.getFullYear()===y && today.getMonth()===m && today.getDate()===d) el.classList.add('today');
+        if (selectedDate && selectedDate.getFullYear()===y && selectedDate.getMonth()===m && selectedDate.getDate()===d) el.classList.add('selected');
+        el.addEventListener('click', () => {
+          selectedDate = new Date(y,m,d);
+          dateDisplay.textContent = `${MONTHS[m].slice(0,3)} ${d}, ${y}`;
+          dateTrigger.classList.add('has-value');
+          closeAll(); renderCalendar();
+        });
+        calGrid.appendChild(el);
+      }
+    }
+
+    document.getElementById('cal-prev').addEventListener('click', e => { e.stopPropagation(); calDate = new Date(calDate.getFullYear(), calDate.getMonth()-1, 1); renderCalendar(); });
+    document.getElementById('cal-next').addEventListener('click', e => { e.stopPropagation(); calDate = new Date(calDate.getFullYear(), calDate.getMonth()+1, 1); renderCalendar(); });
+    dateTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = calDropdown.classList.contains('open');
+      closeAll();
+      if (!isOpen) { calDropdown.classList.add('open'); dateTrigger.classList.add('open'); renderCalendar(); }
+    });
+
+    /* ── TIME PICKER ── */
+    const timeTrigger  = document.getElementById('time-trigger');
+    const timeDisplay  = document.getElementById('time-display');
+    const timeDropdown = document.getElementById('time-dropdown');
+    const timeList     = document.getElementById('time-list');
+    let selectedTime   = '12:30 PM';
+
+    (function buildTimes() {
+      for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 15) {
+        const period = h < 12 ? 'AM' : 'PM';
+        const hour = h === 0 ? 12 : h > 12 ? h - 12 : h;
+        const min  = m === 0 ? '00' : m;
+        const t = `${hour}:${min} ${period}`;
+        const el = document.createElement('div');
+        el.className = 'time-opt' + (t === selectedTime ? ' selected' : '');
+        el.textContent = t;
+        el.addEventListener('click', () => {
+          selectedTime = t; timeDisplay.textContent = t; timeTrigger.classList.add('has-value');
+          closeAll();
+          timeList.querySelectorAll('.time-opt').forEach(o => o.classList.toggle('selected', o.textContent === t));
+        });
+        timeList.appendChild(el);
+      }
+    })();
+
+    timeTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = timeDropdown.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        timeDropdown.classList.add('open'); timeTrigger.classList.add('open');
+        const sel = timeList.querySelector('.selected');
+        if (sel) sel.scrollIntoView({ block: 'center' });
+      }
+    });
+
+    /* ── CLOSE ALL ── */
+    function closeAll() {
+      calDropdown.classList.remove('open'); timeDropdown.classList.remove('open');
+      dateTrigger.classList.remove('open'); timeTrigger.classList.remove('open');
+      closeAllNav();
+    }
+    document.addEventListener('click', closeAll);
+    [calDropdown, timeDropdown].forEach(el => el.addEventListener('click', e => e.stopPropagation()));
+
+    /* ── APPLE CAROUSEL ── */
+    const svcData = [
+      {
+        category: 'Airport Transfers',
+        title: 'Smooth landings, every time.',
+        src: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&auto=format&fit=crop',
+        body: 'Delayed flight? No problem. Our chauffeurs monitor your flight in real time and adjust accordingly. Every airport transfer includes 60 minutes of complimentary wait time, so you never feel rushed after landing.'
+      },
+      {
+        category: 'Hourly & Full Day Hire',
+        title: 'Seize the day.',
+        src: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1200&auto=format&fit=crop',
+        body: 'Reserve a dedicated chauffeur for anywhere from 2 to 24 hours. Whether you have back-to-back meetings, a full day of sightseeing, or a special occasion, your driver stays on standby for the duration.'
+      },
+      {
+        category: 'City-to-City',
+        title: 'Between cities, done better.',
+        src: 'https://images.unsplash.com/photo-1465447142348-e9952c393450?w=1200&auto=format&fit=crop',
+        body: 'Turn long-distance journeys into productive, comfortable travel. Arrive at your destination refreshed and ready — not stressed from motorways, delays, or crowded train carriages.'
+      },
+      {
+        category: 'Enterprise & Agency',
+        title: 'Corporate travel, simplified.',
+        src: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop',
+        body: 'One platform for companies and travel agencies to book, track, and account for every journey. Centralised billing, detailed reporting, and a dedicated account manager — all included.'
+      },
+      {
+        category: 'Chauffeur Service',
+        title: 'White-glove at every mile.',
+        src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop',
+        body: 'From the moment you step in, every detail is attended to. Temperature, music, conversation — all calibrated to your preference. Experience true hospitality on the move.'
+      },
+      {
+        category: 'Long Distance',
+        title: 'The road, reimagined.',
+        src: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&auto=format&fit=crop',
+        body: 'Cross borders and cover vast distances in style and comfort. Our long-distance service turns even the longest drives into a pleasant part of your journey.'
+      }
+    ];
+
+    (function() {
+      /* ═══════════════════════════════════════════════════════════════
+         SCROLL-STORY PANEL ANIMATOR  (Blacklane-style)
+
+         .scroll-story = 300vh  (3 viewport-heights of scroll distance)
+         .sticky-wrap  = 100vh sticky window at top:0
+
+         progress = scrolled-past-story-top / vh
+           0 → 1 : panel-title rises from below into view
+           1 → 2 : panel-title exits upward, panel-cards rises in
+           2 → 3 : panel-cards stays, normal scroll continues
+
+         translateY formula:
+           panel-title:  (1 - progress) * 100%   clamped to [-100, 100]
+           panel-cards:  (2 - progress) * 100%   clamped to [0, 100]
+      ═══════════════════════════════════════════════════════════════ */
+      const story      = document.getElementById('scroll-story');
+      const panelTitle = document.getElementById('panel-title');
+      const panelCards = document.getElementById('panel-cards');
+
+      function runStory() {
+        if (!story) return;
+        const rect = story.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const totalHeight = story.offsetHeight;
+        
+        // Progress starts when the top of the section is at vh (entering from bottom)
+        // and ends when the bottom of the section is at 0 (leaving from top)
+        const currentScroll = vh - rect.top;
+        const scrollDistance = totalHeight + vh;
+        const progress = Math.max(0, Math.min(1, currentScroll / scrollDistance));
+
+        // Refined Phases:
+        // 0.0 -> 0.4: Title panel rises into center
+        // 0.4 -> 0.6: Hold title panel
+        // 0.6 -> 1.0: Title exits UP, Cards rise UP
+        
+        let t1, t2;
+        
+        if (progress <= 0.4) {
+          const p = progress / 0.4;
+          t1 = (1 - p) * 100;
+          t2 = 100;
+        } else if (progress <= 0.6) {
+          t1 = 0;
+          t2 = 100;
+        } else {
+          const p = (progress - 0.6) / 0.4;
+          t1 = -p * 100;
+          t2 = (1 - p) * 100;
+        }
+
+        panelTitle.style.transform = `translateY(${t1}%)`;
+        panelCards.style.transform = `translateY(${t2}%)`;
+      }
+
+      window.addEventListener('scroll', runStory, { passive: true });
+      runStory();
+
+      /* ── Blur-in image load ── */
+      document.querySelectorAll('.apl-card-img').forEach(img => {
+        if (img.complete) img.classList.add('loaded');
+        else img.addEventListener('load', () => img.classList.add('loaded'));
+      });
+
+      const track   = document.getElementById('apl-track');
+      const prevBtn = document.getElementById('apl-prev');
+      const nextBtn = document.getElementById('apl-next');
+
+
+      /* ── Arrow buttons — 1 card at a time ── */
+      function getCardWidth() {
+        const wrap = track.querySelector('.apl-card-wrap');
+        return wrap ? wrap.offsetWidth + 20 : 400;
+      }
+
+      function updateArrows() {
+        prevBtn.disabled = track.scrollLeft <= 1;
+        nextBtn.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      }
+      track.addEventListener('scroll', updateArrows, { passive: true });
+      updateArrows();
+
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -getCardWidth(), behavior: 'smooth' });
+      });
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: getCardWidth(), behavior: 'smooth' });
+      });
+
+      /* ── Full-screen overlay ── */
+      const overlay   = document.getElementById('apl-overlay');
+      const ovBg      = document.getElementById('apl-overlay-bg');
+      const ovCat     = document.getElementById('apl-ov-cat');
+      const ovTitle   = document.getElementById('apl-ov-title');
+      const ovContent = document.getElementById('apl-ov-content');
+      const closeBtn  = document.getElementById('apl-close');
+
+      function buildContent(d) {
+        return `
+          <div class="apl-content-block">
+            <p><strong>${d.title}</strong> — ${d.body}</p>
+            <img src="${d.src}" alt="${d.category}" loading="lazy" style="border-radius:16px;"/>
+          </div>
+          <div class="apl-content-block">
+            <p>Our <strong>${d.category}</strong> service is designed around your schedule, comfort, and peace of mind. Every detail — from the route to the temperature in the cabin — is considered.</p>
+          </div>
+          <div class="apl-content-block">
+            <p>Ready to experience the difference? <strong>Book your next journey</strong> with TAZ and arrive exactly as you mean to: calm, on time, and at your best.</p>
+          </div>`;
+      }
+
+      function openOverlay(idx) {
+        const d = svcData[idx];
+        ovCat.textContent   = d.category;
+        ovTitle.textContent = d.title;
+        ovContent.innerHTML = buildContent(d);
+        overlay.classList.add('open');
+        overlay.scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeOverlay() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.apl-card-wrap').forEach(wrap => {
+        wrap.querySelector('.apl-card').addEventListener('click', () => {
+          openOverlay(parseInt(wrap.dataset.index));
+        });
+      });
+
+      closeBtn.addEventListener('click', closeOverlay);
+      ovBg.addEventListener('click', closeOverlay);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
+    })();
+
+    /* ── SCROLL REVEAL (other sections) ── */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
