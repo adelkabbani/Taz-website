@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TAZ — Help & Support</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #D4A200;
+      --gold-hover: #B88A00;
+      --gold-bright: #FFD700;
+      --dark: #0a0e1a;
+      --font-display: 'Playfair Display', serif;
+      --font-sans: 'Inter', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); color: #fff; background: var(--dark); overflow-x: hidden; }
+
+    /* ── HEADER ── */
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(10,14,26,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; transition: padding 0.3s, background 0.3s; }
+    header.scrolled { padding: 12px 48px; background: rgba(10,14,26,0.95); }
+    .logo img { height: 40px; width: auto; object-fit: contain; transition: transform 0.3s; }
+    .logo:hover img { transform: scale(1.05); }
+    nav { display: flex; align-items: center; gap: 32px; }
+    nav a.nav-link { color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 500; text-decoration: none; transition: color 0.2s; }
+    nav a.nav-link:hover { color: #fff; }
+    .btn-primary { background: var(--gold); color: #1a1a1a; padding: 10px 24px; border-radius: 24px; text-decoration: none; font-weight: 600; font-size: 14px; transition: transform 0.2s, box-shadow 0.2s; display: inline-block; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(212,162,0,0.4); }
+
+    /* ── HERO ── */
+    .help-hero { position: relative; padding: 160px 48px 80px; text-align: center; min-height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0.3; filter: saturate(0); }
+    .hero-grad { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--dark) 0%, rgba(10,14,26,0.4) 50%, var(--dark) 100%); z-index: 1; }
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+    .help-hero h1 { font-family: var(--font-display); font-size: clamp(40px, 6vw, 72px); font-weight: 400; margin-bottom: 20px; line-height: 1.1; letter-spacing: -1px; }
+    .help-hero p { font-size: 20px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+    /* ── SEARCH BAR ── */
+    .search-wrap { position: relative; max-width: 600px; margin: 40px auto 0; }
+    .search-wrap input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 30px; padding: 16px 24px 16px 56px; color: #fff; font-size: 16px; font-family: var(--font-sans); outline: none; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+    .search-wrap input:focus { background: rgba(255,255,255,0.1); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212,162,0,0.1); }
+    .search-wrap input::placeholder { color: rgba(255,255,255,0.4); }
+    .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: none; stroke: rgba(255,255,255,0.4); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+    /* ── CONTENT GRID ── */
+    .help-container { max-width: 1200px; margin: 0 auto; padding: 40px 48px 100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; position: relative; z-index: 2; }
+    
+    .help-cat { background: rgba(255,255,255,0.02); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; padding: 40px; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.4s, background 0.4s; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .help-cat:hover { transform: translateY(-8px); border-color: rgba(212,162,0,0.3); background: rgba(255,255,255,0.04); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .cat-icon { font-size: 32px; margin-bottom: 24px; display: inline-block; filter: drop-shadow(0 2px 8px rgba(212,162,0,0.4)); color: var(--gold); }
+    .help-cat h3 { font-family: var(--font-display); color: #fff; font-size: 26px; margin-bottom: 24px; font-weight: 400; }
+    
+    .faq-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: rgba(255,255,255,0.03); border-radius: 12px; transition: background 0.2s; overflow: hidden; }
+    .faq-item:hover { background: rgba(255,255,255,0.08); }
+    .faq-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 16px; background: none; border: none; color: rgba(255,255,255,0.85); font-size: 15px; font-family: var(--font-sans); cursor: pointer; text-align: left; transition: color 0.2s; }
+    .faq-btn:hover { color: #fff; }
+    .faq-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); }
+    .faq-item.active .faq-btn svg { transform: rotate(180deg); color: var(--gold); }
+    .faq-item.active .faq-btn { color: var(--gold); font-weight: 500; }
+    .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1); padding: 0 16px; font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+    .faq-item.active .faq-content { max-height: 200px; padding: 0 16px 16px; }
+
+    /* ── CONTACT BANNER ── */
+    .contact-banner { max-width: 1200px; margin: 0 auto 100px; background: linear-gradient(135deg, rgba(212,162,0,0.1), rgba(255,255,255,0.02)); border: 1px solid rgba(212,162,0,0.2); border-radius: 24px; padding: 48px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .contact-banner h2 { font-family: var(--font-display); font-size: 32px; font-weight: 400; margin-bottom: 12px; }
+    .contact-banner p { font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 32px; max-width: 500px; }
+    .btn-secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 10px 24px; border-radius: 24px; text-decoration: none; font-weight: 600; font-size: 14px; transition: all 0.2s; display: inline-block; }
+    .btn-secondary:hover { background: #fff; color: #1a1a1a; }
+    .contact-btns { display: flex; gap: 16px; justify-content: center; }
+
+    /* ── FOOTER ── */
+    footer { background: #000; padding: 60px 48px 30px; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 20px; padding-top: 30px; display: flex; justify-content: space-between; color: rgba(255,255,255,0.4); font-size: 13px; }
+
+    /* ── ANIMATIONS ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+  <header id="header">
+    <a href="index.html" class="logo">
+      <img src="brand_assets/logo.png" alt="TAZ"/>
+    </a>
+    <nav>
+      <a href="index.html" class="nav-link">Back to Home</a>
+      <a href="index.html" class="btn-primary">Book a ride</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="help-hero">
+      <img src="brand_assets/interior.jpeg" class="hero-bg" alt="Hero background"/>
+      <div class="hero-grad"></div>
+      <div class="hero-content">
+        <h1 class="reveal">How can we help?</h1>
+        <p class="reveal delay-1">Find answers, manage your bookings, and get the most out of your TAZ experience.</p>
+        <div class="search-wrap reveal delay-2">
+          <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search for answers..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="help-container">
+      
+      <!-- CAT 1 -->
+      <div class="help-cat reveal delay-1">
+        <div class="cat-icon">👋</div>
+        <h3>Getting Started</h3>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-btn">Creating an account <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">To create an account, click "Sign in" on the top right of the homepage and select "Sign up". You can register using your email address, Apple, or Google account.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Vehicle types & capacity <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">We offer Business Class (up to 3 passengers), First Class (up to 2 passengers), and Business Vans (up to 6 passengers). Luggage limits depend on the vehicle class.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Service areas in Berlin <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">We cover all central Berlin districts and the greater Brandenburg area, including BER Airport and Potsdam.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Safety standards <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">All vehicles undergo rigorous daily inspections and our chauffeurs are highly trained professionals. We adhere strictly to local safety regulations.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAT 2 -->
+      <div class="help-cat reveal delay-2">
+        <div class="cat-icon">📅</div>
+        <h3>Manage Bookings</h3>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-btn">How to book a ride <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">Enter your pickup and drop-off locations on our homepage, select your preferred date and time, and choose the vehicle that suits your needs.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Changing a ride <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">You can edit your booking details (time, vehicle, or route) up to 1 hour before pickup for city rides, or 24 hours for hourly bookings.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Cancellation policy <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">Cancel free of charge up to 1 hour before one-way rides, or 24 hours before hourly bookings.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Flight & BER delays <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">We track your flight in real time. If you arrive early or late, your chauffeur adjusts their arrival time accordingly. 60 mins of free wait time is included.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAT 3 -->
+      <div class="help-cat reveal delay-3">
+        <div class="cat-icon">💳</div>
+        <h3>Billing & Payments</h3>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-btn">Payment methods <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">We accept all major credit cards (Visa, Mastercard, Amex), Apple Pay, Google Pay, and corporate invoicing for business accounts.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Invoices & receipts <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">Receipts are automatically emailed within 24 hours of your completed ride. You can also download PDF invoices from your account dashboard.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Tipping policy <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">Tipping is completely optional. Taxes and standard gratuity are already included in your final quoted price.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn">Offer codes <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-content">You can apply promo or corporate codes during the checkout process before confirming payment.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CONTACT BANNER -->
+    <div class="contact-banner reveal">
+      <h2>Still need help?</h2>
+      <p>Our global support team is available 24/7 to assist you with any inquiries or booking modifications.</p>
+      <div class="contact-btns">
+        <a href="#" class="btn-primary">Start live chat</a>
+        <a href="mailto:support@taz.com" class="btn-secondary">Email us</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>©2026 TAZ. All rights reserved.</p>
+      <p>Berlin, Germany</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ── HEADER SCROLL ── */
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    /* ── ACCORDION LOGIC ── */
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = this.parentElement;
+        const isActive = item.classList.contains('active');
+        
+        // Close siblings
+        const siblings = item.parentElement.parentElement.querySelectorAll('.faq-item');
+        siblings.forEach(sib => sib.classList.remove('active'));
+        
+        if (!isActive) {
+          item.classList.add('active');
+        }
+      });
+    });
+
+    /* ── SCROLL ANIMATIONS ── */
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      revealObserver.observe(el);
+    });
+    
+    // Trigger hero animations immediately
+    setTimeout(() => {
+      document.querySelectorAll('.help-hero .reveal').forEach(el => el.classList.add('visible'));
+    }, 100);
+
+    /* ── LOCALIZATION & AUTO-TRANSLATE ── */
+    (function initLocalization() {
+      const countryLangMap = {
+        'DE': 'de', 'AT': 'de', 'CH': 'de', 'FR': 'fr', 'BE': 'fr',
+        'ES': 'es', 'MX': 'es', 'AR': 'es', 'IT': 'it', 'PT': 'pt', 'BR': 'pt',
+        'AE': 'ar', 'SA': 'ar', 'EG': 'ar', 'CN': 'zh-CN', 'TW': 'zh-TW', 'JP': 'ja'
+      };
+
+      const currentPref = localStorage.getItem('taz_lang_preference');
+      
+      if (!currentPref) {
+        fetch('https://get.geojs.io/v1/ip/country.json')
+          .then(r => r.json())
+          .then(data => {
+            const country = data.country;
+            if (countryLangMap[country] && countryLangMap[country] !== 'en') {
+              setLanguage(countryLangMap[country]);
+            } else {
+              localStorage.setItem('taz_lang_preference', 'en');
+            }
+          })
+          .catch(() => {
+            const navLang = navigator.language.slice(0, 2);
+            if (navLang && navLang !== 'en') {
+              setLanguage(navLang);
+            } else {
+              localStorage.setItem('taz_lang_preference', 'en');
+            }
+          });
+      }
+
+      function setLanguage(langCode, reload = true) {
+        localStorage.setItem('taz_lang_preference', langCode);
+        const domainStr = location.hostname ? ` domain=${location.hostname};` : '';
+        
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+        if (domainStr) document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC;${domainStr} path=/;`;
+
+        if (langCode !== 'en') {
+          document.cookie = `googtrans=/en/${langCode}; path=/;`;
+          if (domainStr) document.cookie = `googtrans=/en/${langCode};${domainStr} path=/;`;
+        }
+
+        let attempts = 0;
+        const tryTranslate = setInterval(() => {
+          const combo = document.querySelector('.goog-te-combo');
+          if (combo) {
+            clearInterval(tryTranslate);
+            if (langCode !== 'en') {
+              combo.value = langCode;
+              combo.dispatchEvent(new Event('change'));
+            }
+          } else {
+            attempts++;
+            if (attempts > 20) {
+              clearInterval(tryTranslate);
+              if (reload) window.location.reload();
+            }
+          }
+        }, 200);
+      }
+
+      const googtransCookie = document.cookie.split('; ').find(row => row.trim().startsWith('googtrans='));
+      if (currentPref && currentPref !== 'en' && !googtransCookie) {
+        setLanguage(currentPref, false);
+      }
+    })();
+  </script>
+
+  <!-- Google Translate Script -->
+  <div id="google_translate_element" style="display:none;"></div>
+  <style>body { top: 0 !important; } .skiptranslate, #goog-gt-tt { display: none !important; }</style>
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'en', autoDisplay: false}, 'google_translate_element');
+    }
+  </script>
+</body>
+</html>
