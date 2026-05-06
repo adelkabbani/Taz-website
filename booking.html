@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking - TAZ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg-color: #000000;
+      --text-main: #FFFFFF;
+      --text-muted: rgba(255, 255, 255, 0.6);
+      --brand-blue: #D4A200;
+      --brand-blue-light: rgba(212, 162, 0, 0.15);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --card-bg: #0a0e1a;
+      --font-display: 'Playfair Display', serif;
+      --font-sans: 'Inter', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background-color: var(--bg-color); color: var(--text-main); line-height: 1.5; }
+    
+    /* Header */
+    header {
+      position: fixed; top: 0; width: 100%; height: 72px; background: var(--card-bg);
+      border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; z-index: 1000;
+    }
+    .header-left { display: flex; align-items: center; gap: 40px; }
+    .logo { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: #000; text-decoration: none; }
+    .header-center { display: flex; align-items: center; gap: 12px; }
+    .pill-btn {
+      background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 24px;
+      padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text-main); cursor: pointer;
+      display: flex; align-items: center; gap: 8px; transition: border-color 0.2s;
+    }
+    .pill-btn:hover { border-color: #ccc; }
+    .header-right { display: flex; align-items: center; gap: 24px; }
+    .header-link { font-size: 14px; font-weight: 500; color: var(--text-main); text-decoration: none; }
+    .hamburger { font-size: 20px; background: none; border: none; cursor: pointer; }
+
+    /* Sticky Tab Bar */
+    .sticky-tabs {
+      position: sticky; top: 72px; background: var(--bg-color); z-index: 999; padding: 16px 32px;
+      display: flex; gap: 12px; border-bottom: 1px solid var(--border-color); overflow-x: auto; scrollbar-width: none;
+    }
+    .sticky-tabs::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px;
+      padding: 8px 16px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+    }
+    .tab-pill.active { border-color: var(--brand-blue); color: var(--text-main); box-shadow: 0 0 0 1px var(--brand-blue); }
+
+    /* Main Layout */
+    .layout { display: flex; padding-top: 20px; }
+    .col-left { width: 55%; padding: 0 60px 80px 40px; }
+    .col-right { width: 45%; position: fixed; right: 0; top: 72px; height: calc(100vh - 72px); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; background: var(--bg-color); }
+
+    /* Left Column Content */
+    h1 { font-family: var(--font-display); font-size: 40px; font-weight: 400; margin-bottom: 32px; }
+    
+    .vehicle-cards { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; margin-bottom: 8px; }
+    .v-card {
+      min-width: 280px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
+      overflow: hidden; cursor: pointer; position: relative; transition: border-color 0.2s;
+    }
+    .v-card.active { border: 2px solid var(--brand-blue); }
+    .v-img-box { height: 160px; display: flex; align-items: center; justify-content: center; position: relative; background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%); }
+    .v-card:nth-child(1) .v-img-box { background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); }
+    .v-card:nth-child(2) .v-img-box { background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%); }
+    .v-card:nth-child(3) .v-img-box { background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%); }
+    .v-card:nth-child(4) .v-img-box { background: linear-gradient(135deg, #e1bee7 0%, #ce93d8 100%); }
+    .v-card:nth-child(5) .v-img-box { background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%); }
+    .v-card:nth-child(6) .v-img-box { background: linear-gradient(135deg, #ffccbc 0%, #ffab91 100%); }
+    .v-img-box img { width: 90%; height: 90%; object-fit: contain; mix-blend-mode: multiply; }
+    .nav-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; background: rgba(255,255,255,0.7); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; }
+    .v-details { padding: 16px; }
+    .v-name { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .v-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: 12px; margin-bottom: 16px; }
+    .v-price { font-size: 18px; font-weight: 600; }
+
+    .explore-link { display: inline-block; margin: 0 0 40px; font-size: 14px; font-weight: 600; color: var(--text-main); text-decoration: none; }
+    
+    .slideshow { position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 16px; background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%); height: 400px; display: flex; align-items: center; justify-content: center; }
+    .slideshow img { width: 85%; mix-blend-mode: multiply; }
+    .slide-text { position: absolute; bottom: 40px; left: 32px; right: 32px; font-family: var(--font-display); font-size: 28px; color: #fff; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+    .dots { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); }
+    .dot.active { background: #fff; }
+    .slide-arrow-right { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; background: rgba(255,255,255,0.8); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+
+    .slideshow-desc { font-size: 16px; color: var(--text-muted); margin-bottom: 48px; }
+
+    h2 { font-size: 22px; font-weight: 600; margin-bottom: 24px; }
+    
+    .included-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+    .inc-item { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-main); }
+    .icon-blue { font-size: 18px; filter: grayscale(100%) brightness(200%) sepia(100%) hue-rotate(5deg) saturate(500%); /* Gold tint for emojis */ }
+    
+    .capacity-tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px; }
+    .cap-tab { font-size: 15px; font-weight: 500; padding-bottom: 8px; cursor: pointer; color: var(--text-muted); }
+    .cap-tab.active { color: var(--brand-blue); border-bottom: 2px solid var(--brand-blue); }
+    .cap-note { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+    .radio-group { display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px; }
+    .radio-label { display: flex; align-items: center; gap: 12px; font-size: 15px; cursor: pointer; }
+    .radio-label input[type="radio"] { accent-color: var(--brand-blue); width: 18px; height: 18px; }
+    
+    .price-row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 12px; border-bottom: 1px dashed var(--border-color); padding-bottom: 12px; }
+    .note-list { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .note-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-muted); }
+    .info-icon { color: var(--brand-blue); font-weight: bold; font-size: 14px; }
+
+    /* Right Column Content */
+    .map-area { flex: 1; background: #111; position: relative; }
+    .map-area iframe { width: 100%; height: 100%; border: none; filter: invert(90%) hue-rotate(180deg); }
+    .route-summary { position: absolute; bottom: 24px; left: 24px; right: 24px; background: var(--card-bg); border-radius: 12px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); font-size: 13px; }
+    
+    .booking-card { padding: 32px; background: var(--card-bg); }
+    .bk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .bk-title { font-size: 20px; font-weight: 700; }
+    .bk-price { font-size: 24px; font-weight: 700; }
+    .bk-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+    
+    .bk-options { display: flex; gap: 16px; margin-bottom: 24px; }
+    .bk-opt { flex: 1; border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
+    .bk-opt.active { border: 2px solid var(--brand-blue); background: var(--brand-blue-light); }
+    .opt-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .bk-opt.active .opt-icon { background: var(--brand-blue); color: #000; }
+    .opt-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .opt-text span { font-size: 12px; color: var(--text-muted); }
+    
+    .bk-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 13px; }
+    .apply-offer { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 20px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; }
+    
+    .btn-reserve { width: 100%; background: var(--brand-blue); color: #000; border: none; border-radius: 8px; padding: 18px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+    .btn-reserve:hover { background: #FFD700; }
+
+    /* Terms Modal Overlay - Hidden by default */
+    .terms-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+    .terms-content { background: var(--card-bg); width: 100%; max-width: 600px; padding: 40px; border-radius: 16px; max-height: 80vh; overflow-y: auto; }
+    .terms-content h2 { margin-bottom: 8px; }
+    .terms-content p { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+    .btn-accept { background: var(--brand-blue); color: #fff; border: none; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 24px; }
+
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; padding-top: 0; }
+      .col-left { width: 100%; padding: 32px 24px; }
+      .col-right { width: 100%; position: relative; height: auto; top: 0; }
+      .map-area { height: 350px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <a href="index.html" class="logo">
+        <img src="brand_assets/logo.png" alt="TAZ logo" style="height: 36px; object-fit: contain; margin-top: 4px;" />
+      </a>
+      <div class="header-center">
+        <button class="pill-btn">Berlin-Alexanderplatz... &rarr; Airport Berlin Brande...</button>
+        <button class="pill-btn">Fri, May 8 &nbsp; ✈️ Add flight no. &rarr; 7:30 PM</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="#" class="header-link">Help</a>
+      <a href="#" class="header-link">English</a>
+      <a href="#" class="header-link">Sign in</a>
+      <button class="hamburger">☰</button>
+    </div>
+  </header>
+
+  <div class="sticky-tabs">
+    <button class="tab-pill active">Business Sedan — € 103.69</button>
+    <button class="tab-pill">Business Van — € 129.37</button>
+    <button class="tab-pill">First Class — € 154.60</button>
+    <button class="tab-pill">Economy Sedan — € 85.00</button>
+    <button class="tab-pill">Economy Van — € 105.00</button>
+    <button class="tab-pill">Minivan — € 95.00</button>
+  </div>
+
+  <div class="layout">
+    <div class="col-left">
+      <h1>Choose your experience</h1>
+      
+      <div class="vehicle-cards">
+        <div class="v-card active">
+          <div class="v-img-box">
+            <img src="brand_assets/business-sedan.png" alt="Business Sedan"/>
+            <div class="nav-arrow">&gt;</div>
+          </div>
+          <div class="v-details">
+            <div class="v-name">Business Sedan</div>
+            <div class="v-meta"><span>👥 3</span> <span>🧳 2</span></div>
+            <div class="v-price">€ 103.69</div>
+          </div>
+        </div>
+        <div class="v-card">
+          <div class="v-img-box">
+            <img src="brand_assets/business-van.png" alt="Business Van"/>
+          </div>
+          <div class="v-details">
+            <div class="v-name">Business Van</div>
+            <div class="v-meta"><span>👥 5</span> <span>🧳 5</span></div>
+            <div class="v-price">€ 129.37</div>
+          </div>
+        </div>
+        <div class="v-card">
+          <div class="v-img-box">
+            <img src="brand_assets/first-class.png" alt="First Class"/>
+          </div>
+          <div class="v-details">
+            <div class="v-name">First Class</div>
+            <div class="v-meta"><span>👥 3</span> <span>🧳 2</span></div>
+            <div class="v-price">€ 154.60</div>
+          </div>
+        </div>
+        <div class="v-card">
+          <div class="v-img-box">
+            <img src="brand_assets/economy-sedan.png" alt="Economy Sedan"/>
+          </div>
+          <div class="v-details">
+            <div class="v-name">Economy Sedan</div>
+            <div class="v-meta"><span>👥 3</span> <span>🧳 2</span></div>
+            <div class="v-price">€ 85.00</div>
+          </div>
+        </div>
+        <div class="v-card">
+          <div class="v-img-box">
+            <img src="brand_assets/economy-van.png" alt="Economy Van"/>
+          </div>
+          <div class="v-details">
+            <div class="v-name">Economy Van</div>
+            <div class="v-meta"><span>👥 5</span> <span>🧳 4</span></div>
+            <div class="v-price">€ 105.00</div>
+          </div>
+        </div>
+        <div class="v-card">
+          <div class="v-img-box">
+            <img src="brand_assets/minivan.png" alt="Minivan"/>
+          </div>
+          <div class="v-details">
+            <div class="v-name">Minivan</div>
+            <div class="v-meta"><span>👥 7</span> <span>🧳 6</span></div>
+            <div class="v-price">€ 95.00</div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#" class="explore-link">&darr; Explore Business Sedan details</a>
+
+      <div class="slideshow">
+        <img src="brand_assets/slideshow-main.png" alt="Vehicle Showcase"/>
+        <div class="slide-text">Elegant and professional, for your daily business needs.</div>
+        <div class="slide-arrow-right">&gt;</div>
+        <div class="dots">
+          <div class="dot active"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+      <p class="slideshow-desc">Perfect for city transfers and business meetings, with comfortable seating for up to three passengers and their luggage.</p>
+
+      <h2>What's included</h2>
+      <div class="included-grid">
+        <div class="inc-item"><span class="icon-blue">🤝</span> Personal meet & greet</div>
+        <div class="inc-item"><span class="icon-blue">⏱️</span> Includes up to 60 minutes of free wait time</div>
+        <div class="inc-item"><span class="icon-blue">❌</span> Free to cancel up to 1 hour before pickup</div>
+        <div class="inc-item"><span class="icon-blue">🔌</span> iOS and Android chargers onboard</div>
+        <div class="inc-item"><span class="icon-blue">🧴</span> Complimentary tissues & sanitizing wipes</div>
+        <div class="inc-item"><span class="icon-blue">💧</span> Complimentary chilled water included</div>
+      </div>
+
+      <h2>Capacity</h2>
+      <div class="capacity-tabs">
+        <div class="cap-tab active">Luggage</div>
+        <div class="cap-tab">Seating</div>
+      </div>
+      <p class="cap-note">Based on standard luggage sizes, which may differ from yours. You can specify the details of your luggage in the 'Pickup notes' on the next step.</p>
+      
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="luggage" checked/> 🧳 12 x Carry-on</label>
+        <label class="radio-label"><input type="radio" name="luggage"/> 🧳 8 x Standard check-in</label>
+        <label class="radio-label"><input type="radio" name="luggage"/> 🧳 6 x Extra large check-in bags</label>
+      </div>
+
+      <h2>Price breakdown</h2>
+      <div class="price-row"><span>Base fare</span> <span>€ 108.72</span></div>
+      <div class="price-row"><span>Estimated tax</span> <span>€ 20.65</span></div>
+      
+      <div class="note-list">
+        <div class="note-item"><span class="info-icon">ⓘ</span> Guest/luggage capacities must be abided by for safety reasons. If you are unsure, select a larger class as chauffeurs may turn down service when they are exceeded.</div>
+        <div class="note-item"><span class="info-icon">ⓘ</span> The vehicle images above are examples. You may get a different vehicle of similar quality.</div>
+        <div class="note-item"><span class="info-icon">ⓘ</span> Need extra assistance? Add details in "Pickup notes" in the next step. Include dimensions for assistive devices (especially folding wheelchairs) so we can confirm fit. Rigid-frame wheelchairs generally cannot be accommodated. For more space, choose Business Van.</div>
+      </div>
+
+    </div>
+    
+    <div class="col-right">
+      <div class="map-area">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d155850.41324395066!2d13.404954!3d52.520008!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a84e373f035901%3A0x42120465b5e3b70!2sBerlin%2C%20Germany!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus" allowfullscreen="" loading="lazy"></iframe>
+        <div class="route-summary">
+          <strong>Pick up:</strong> Berlin-Alexanderplatz Train Station, Gontardstraße, 10178 Berlin, Mitte — 7:30 PM<br><br>
+          <strong>Drop-off:</strong> Airport Berlin Brandenburg (BER), Melli-Beese-Ring 1, 12529 Schönefeld — 8:15 PM
+        </div>
+      </div>
+      
+      <div class="booking-card">
+        <div class="bk-header">
+          <div class="bk-title">Business Sedan</div>
+          <div class="bk-price">€ 103.69</div>
+        </div>
+        <div class="bk-sub">Mercedes-Benz E-Class or similar</div>
+        
+        <div class="bk-options">
+          <div class="bk-opt active">
+            <div class="opt-icon">👤</div>
+            <div class="opt-text">
+              <strong>Book for myself</strong>
+              <span>Book with your account information</span>
+            </div>
+          </div>
+          <div class="bk-opt">
+            <div class="opt-icon" style="background:#f0f0f0; color:#999;">👥</div>
+            <div class="opt-text">
+              <strong>Book for a guest</strong>
+              <span>Select or add a guest</span>
+            </div>
+            <span style="margin-left:auto; color:#999;">∨</span>
+          </div>
+        </div>
+        
+        <div class="bk-actions">
+          <div class="apply-offer">🎁 Apply offer</div>
+          <span style="color:var(--text-muted);">All fees included</span>
+        </div>
+        
+        <button class="btn-reserve">Reserve Business Sedan</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -289,64 +289,66 @@
       gap: 20px;
       padding: 8px 48px 8px;
     }
-    /* 3 cards visible at once */
     .apl-card-wrap {
-      flex: 0 0 calc((100% - 40px) / 3);
-      height: 480px;
-      border-radius: 16px;
+      flex: 0 0 calc(25vw - 25px); /* Size for 4 cards visible */
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      height: auto;
+      border-radius: 24px;
     }
     .apl-card {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
       width: 100%; height: 100%;
-      border-radius: 16px; overflow: hidden;
+      border-radius: 24px; overflow: hidden;
       cursor: pointer; background: #111827;
-      border: none; padding: 0; text-align: center;
+      border: none; padding: 0; text-align: left;
       transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s;
     }
-    .apl-card:hover { transform: scale(1.03); box-shadow: 0 20px 50px rgba(0,0,0,.22); }
+    .apl-card:hover { transform: scale(1.02) translateY(-8px); box-shadow: 0 32px 80px rgba(0,0,0,0.8); }
     .apl-card-top-grad {
       pointer-events: none; position: absolute; inset: 0; z-index: 30;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.1) 70%, rgba(0,0,0,0.6) 100%);
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 40%);
     }
     .apl-card-meta {
-      position: relative; z-index: 40; padding: 24px; color: #fff;
+      position: relative; z-index: 40; padding: 32px 24px; color: #fff; width: 100%; box-sizing: border-box;
     }
     .apl-card-tag {
-      font-size: 10px; font-weight: 700;
-      letter-spacing: 2px; text-transform: uppercase;
-      color: rgba(255,255,255,.9); margin: 0 0 12px;
+      font-size: 14px; font-weight: 500;
+      color: rgba(255,255,255,0.9); margin: 0 0 8px; font-family: 'Inter', sans-serif;
     }
     .apl-card-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Inter', sans-serif;
       font-size: 28px;
-      font-weight: 400; color: #fff;
+      font-weight: 600; color: #fff;
       line-height: 1.2; margin: 0;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }
+    @media (min-width: 1200px) { .apl-card-title { font-size: 32px; } }
     .apl-card-img {
       position: absolute; inset: 0; z-index: 10;
       width: 100%; height: 100%; object-fit: cover;
       transition: filter 0.6s ease, transform 0.5s cubic-bezier(0.16,1,0.3,1);
     }
-    .apl-card:hover .apl-card-img { transform: scale(1.06); }
+    .apl-card:hover .apl-card-img { transform: scale(1.06); filter: brightness(1.1); }
 
     /* ─ Arrow nav ─ */
     .apl-nav {
-      display: flex; justify-content: flex-end;
-      gap: 12px; padding: 24px 48px 0;
+      position: absolute;
+      bottom: 24px;
+      right: 48px;
+      display: flex;
+      gap: 12px;
+      z-index: 100;
     }
     .apl-nav-btn {
       display: flex; align-items: center; justify-content: center;
       width: 44px; height: 44px; border-radius: 50%;
-      background: #c0c0c0; border: none; cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
+      background: #e4e4e7; border: none; cursor: pointer;
+      transition: background 0.2s, opacity 0.2s, transform 0.2s;
     }
-    .apl-nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .apl-nav-btn:not(:disabled):hover { background: #1a1a1a; transform: scale(1.05); }
-    .apl-nav-btn svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-
-
+    .apl-nav-btn:hover:not(:disabled) { background: #ffffff; transform: scale(1.05); }
+    .apl-nav-btn:disabled { background: #27272a; opacity: 1; cursor: not-allowed; }
+    .apl-nav-btn svg { width: 20px; height: 20px; stroke: #18181b; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .apl-nav-btn:disabled svg { stroke: #71717a; }
 
     /* ─ Full-screen expanded overlay ─ */
     .apl-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
@@ -507,66 +509,50 @@
     .leg-book-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(201,168,76,0.35); }
     .leg-book-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
 
-    /* ── 3D ORBIT CAROUSEL ── */
-    .orbit-col { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
-
+    /* ── INFINITE LOOP CAROUSEL ── */
+    .orbit-col { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; padding: 40px 0; }
+    
     /* Subtle radial glow at center */
     .orbit-col::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
-
-    .orbit-scene { perspective: 900px; perspective-origin: 50% 50%; width: 560px; height: 380px; position: relative; z-index: 1; }
-
+    
+    .orbit-scene { width: 100vw; overflow: hidden; position: relative; z-index: 1; }
+    
     .orbit-ring {
-      width: 100%; height: 100%;
-      position: absolute;
-      transform-style: preserve-3d;
-      animation: orbit-spin 24s linear infinite;
+      display: flex; gap: 20px; width: fit-content; padding-left: 20px;
+      animation: train-scroll 35s linear infinite;
     }
     .orbit-ring:hover { animation-play-state: paused; }
-    @keyframes orbit-spin {
-      from { transform: rotateY(0deg); }
-      to   { transform: rotateY(-360deg); }
+    @keyframes train-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(calc(-50% - 10px)); } /* -50% shifts exactly one set of cards + half gap */
     }
 
     .o-card {
-      position: absolute;
-      width: 190px; height: 260px;
-      left: 50%; top: 50%;
-      margin-left: -95px; margin-top: -130px;
+      position: relative; flex-shrink: 0;
+      width: calc(25vw - 25px); /* 4 visible at a time */
+      aspect-ratio: 9 / 16;
+      height: auto;
       border-radius: 16px; overflow: hidden;
       cursor: pointer;
-      transform-style: preserve-3d;
-      transition: box-shadow 0.3s ease;
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s ease;
     }
-    .o-card:hover { box-shadow: 0 0 0 2px var(--gold), 0 24px 60px rgba(0,0,0,0.8); }
-    .o-card:nth-child(1) { transform: rotateY(  0deg) translateZ(280px); }
-    .o-card:nth-child(2) { transform: rotateY( 60deg) translateZ(280px); }
-    .o-card:nth-child(3) { transform: rotateY(120deg) translateZ(280px); }
-    .o-card:nth-child(4) { transform: rotateY(180deg) translateZ(280px); }
-    .o-card:nth-child(5) { transform: rotateY(240deg) translateZ(280px); }
-    .o-card:nth-child(6) { transform: rotateY(300deg) translateZ(280px); }
+    .o-card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 0 0 2px var(--gold), 0 32px 80px rgba(0,0,0,0.8); z-index: 10; }
 
     .o-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 0.4s ease; filter: brightness(0.75) saturate(0.8); }
     .o-card:hover .o-card-bg { filter: brightness(1) saturate(1.1); }
-    .o-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0) 60%); z-index: 1; }
-    .o-card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 18px; z-index: 2; }
-    .o-card-info h3 { font-family: var(--font-display); font-size: 15px; font-weight: 400; color: #fff; margin: 0 0 2px; }
-    .o-card-info p { font-size: 10px; color: rgba(255,255,255,0.55); margin: 0; letter-spacing: 0.3px; }
-    .o-card-tag { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15); border-radius: 100px; padding: 3px 10px; font-size: 8px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+    .o-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0) 60%); z-index: 1; pointer-events: none; }
+    .o-card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px; z-index: 2; pointer-events: none; }
+    .o-card-info h3 { font-family: var(--font-display); font-size: 24px; font-weight: 400; color: #fff; margin: 0 0 6px; }
+    .o-card-info p { font-size: 13px; color: rgba(255,255,255,0.7); margin: 0; letter-spacing: 0.3px; line-height: 1.4; }
+    .o-card-tag { position: absolute; top: 20px; right: 20px; z-index: 2; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15); border-radius: 100px; padding: 6px 14px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.8); pointer-events: none; }
 
     /* Orbit hint text */
-    .orbit-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.2); white-space: nowrap; z-index: 1; }
+    .orbit-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.2); white-space: nowrap; z-index: 1; pointer-events: none; }
 
     @media (max-width: 1100px) {
       .leg-top-band { padding: 28px 32px; flex-wrap: wrap; gap: 16px; }
       .leg-gold-rule { display: none; }
-      .orbit-scene { width: 340px; height: 280px; }
-      .o-card { width: 140px; height: 200px; margin-left: -70px; margin-top: -100px; }
-      .o-card:nth-child(1) { transform: rotateY(  0deg) translateZ(190px); }
-      .o-card:nth-child(2) { transform: rotateY( 60deg) translateZ(190px); }
-      .o-card:nth-child(3) { transform: rotateY(120deg) translateZ(190px); }
-      .o-card:nth-child(4) { transform: rotateY(180deg) translateZ(190px); }
-      .o-card:nth-child(5) { transform: rotateY(240deg) translateZ(190px); }
-      .o-card:nth-child(6) { transform: rotateY(300deg) translateZ(190px); }
+      .o-card { width: 180px; height: 320px; }
     }
 
     /* ── FLEET SHOWCASE ── */
@@ -758,6 +744,19 @@
       .sdp-right { padding: 40px 32px; }
       .sdp-features { grid-template-columns: 1fr; }
     }
+
+    /* ── SOCIAL PROOF TICKER ── */
+    .ticker-section { background: #050505; border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 16px 0; overflow: hidden; position: relative; z-index: 10; }
+    .ticker-track { display: flex; width: max-content; animation: tickerScroll 45s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-item { display: flex; align-items: center; gap: 12px; padding: 0 52px; white-space: nowrap; font-size: 12.5px; }
+    .ticker-bullet { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .ticker-name { color: rgba(255,255,255,0.9); font-weight: 600; letter-spacing: 0.2px; }
+    .ticker-service { color: var(--gold); font-weight: 500; }
+    .ticker-detail { color: rgba(255,255,255,0.35); }
+    .ticker-stars { color: var(--gold-bright); font-size: 10px; letter-spacing: 2px; }
+    .ticker-sep { color: rgba(255,255,255,0.1); margin: 0 6px; }
+    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   </style>
 </head>
 <body>
@@ -896,7 +895,7 @@
             </div>
           </div>
           <div class="booking-btn-wrap">
-            <button class="btn-primary">View options</button>
+            <button class="btn-primary" onclick="window.location.href='booking.html'">View options</button>
           </div>
         </div>
       </div>
@@ -906,12 +905,36 @@
       </div>
     </section>
 
+    <!-- IDEA 9: LIVE SOCIAL PROOF TICKER -->
+    <div class="ticker-section" aria-hidden="true">
+      <div class="ticker-track" id="ticker-track">
+        <!-- Set 1 -->
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Khalid A.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">BER → city · just now</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Sophie M.</span><span class="ticker-sep">·</span><span class="ticker-service">Hourly Hire</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin Mitte · 2 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Rashid A.</span><span class="ticker-sep">·</span><span class="ticker-service">City-to-City</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Hamburg · 4 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Lena B.</span><span class="ticker-sep">·</span><span class="ticker-service">Chauffeur Service</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Charlottenburg · 6 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Marcus T.</span><span class="ticker-sep">·</span><span class="ticker-service">Enterprise</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Corporate account · 9 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Amira K.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">TXL pickup · 11 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">David H.</span><span class="ticker-sep">·</span><span class="ticker-service">Long Distance</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Munich · 15 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Yuki N.</span><span class="ticker-sep">·</span><span class="ticker-service">Hourly Hire</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Full day hire · 18 min ago</span></div>
+        <!-- Set 2 (duplicate for seamless loop) -->
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Khalid A.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">BER → city · just now</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Sophie M.</span><span class="ticker-sep">·</span><span class="ticker-service">Hourly Hire</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin Mitte · 2 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Rashid A.</span><span class="ticker-sep">·</span><span class="ticker-service">City-to-City</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Hamburg · 4 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Lena B.</span><span class="ticker-sep">·</span><span class="ticker-service">Chauffeur Service</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Charlottenburg · 6 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Marcus T.</span><span class="ticker-sep">·</span><span class="ticker-service">Enterprise</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Corporate account · 9 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Amira K.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">TXL pickup · 11 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">David H.</span><span class="ticker-sep">·</span><span class="ticker-service">Long Distance</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Munich · 15 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Yuki N.</span><span class="ticker-sep">·</span><span class="ticker-service">Hourly Hire</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Full day hire · 18 min ago</span></div>
+      </div>
+    </div>
+
     <!-- DECK 1+2 MERGED: LEGENDARY SCROLL → SERVICES BENTO REVEAL -->
     <section class="legendary-section" id="about">
       <div class="legendary-sticky">
 
         <!-- Dark BG for zoom phase -->
-        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=2000&auto=format&fit=crop" class="legendary-img" alt="Luxury vehicle"/>
+        <img src="brand_assets/magnific_cinematic-studio-photogra_2911790438.jpeg" class="legendary-img" alt="Luxury vehicle"/>
 
         <!-- TAZ Text Mask -->
         <div class="mix-blend-mask"><h1>TAZ</h1></div>
@@ -923,7 +946,7 @@
           <div class="leg-top-band">
             <div class="leg-top-left">
               <span class="eyebrow">Our Expertise</span>
-              <h2>Tailored to <em>your lifestyle.</em></h2>
+              <h2>Elevating <em>every journey.</em></h2>
             </div>
             <div class="leg-gold-rule"></div>
             <a href="#hero" class="leg-book-btn">
@@ -932,56 +955,87 @@
             </a>
           </div>
 
-          <!-- 3D Orbit Carousel -->
-          <div class="orbit-col">
-            <div class="orbit-scene">
-              <div class="orbit-ring" id="orbit-ring">
-
-                <div class="o-card" data-index="0">
-                  <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600" class="o-card-bg" alt="Airport"/>
-                  <div class="o-card-overlay"></div>
-                  <span class="o-card-tag">Airport</span>
-                  <div class="o-card-info"><h3>Airport Transfers</h3><p>Smooth landings, every time.</p></div>
+          <!-- Apple Cards Carousel -->
+          <div class="apl-track-wrap">
+            <div class="apl-track" id="apl-track">
+              <div class="apl-track-inner" id="apl-track-inner">
+                <!-- Card 0 -->
+                <div class="apl-card-wrap" data-index="0">
+                  <button class="apl-card">
+                    <img src="brand_assets/airport_transfer.jpeg" alt="Airport Transfers" class="apl-card-img" loading="lazy">
+                    <div class="apl-card-top-grad"></div>
+                    <div class="apl-card-meta">
+                      <p class="apl-card-tag">Airport Transfers</p>
+                      <h3 class="apl-card-title">Reliable Airport Transfers for a Stress-Free Arrival</h3>
+                    </div>
+                  </button>
                 </div>
-
-                <div class="o-card" data-index="1">
-                  <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600" class="o-card-bg" alt="Hourly"/>
-                  <div class="o-card-overlay"></div>
-                  <span class="o-card-tag">2–24 hrs</span>
-                  <div class="o-card-info"><h3>Hourly Hire</h3><p>On your schedule.</p></div>
+                <!-- Card 1 -->
+                <div class="apl-card-wrap" data-index="1">
+                  <button class="apl-card">
+                    <img src="brand_assets/hourly_hire.jpeg" alt="Hourly & Full Day Hire" class="apl-card-img" loading="lazy" style="object-position: center 30%;">
+                    <div class="apl-card-top-grad"></div>
+                    <div class="apl-card-meta">
+                      <p class="apl-card-tag">Hourly & Full Day Hire</p>
+                      <h3 class="apl-card-title">Seize the Day with Flexible Hourly driver Services</h3>
+                    </div>
+                  </button>
                 </div>
-
-                <div class="o-card" data-index="4">
-                  <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600" class="o-card-bg" alt="Chauffeur"/>
-                  <div class="o-card-overlay"></div>
-                  <span class="o-card-tag">White-glove</span>
-                  <div class="o-card-info"><h3>Chauffeur</h3><p>White-glove, every mile.</p></div>
+                <!-- Card 2 -->
+                <div class="apl-card-wrap" data-index="2">
+                  <button class="apl-card">
+                    <img src="brand_assets/City-to-city.jpeg" alt="City-to-City" class="apl-card-img" loading="lazy">
+                    <div class="apl-card-top-grad"></div>
+                    <div class="apl-card-meta">
+                      <p class="apl-card-tag">City-to-City</p>
+                      <h3 class="apl-card-title">Between cities, done better.</h3>
+                    </div>
+                  </button>
                 </div>
-
-                <div class="o-card" data-index="2">
-                  <img src="https://images.unsplash.com/photo-1465447142348-e9952c393450?w=600" class="o-card-bg" alt="City to city"/>
-                  <div class="o-card-overlay"></div>
-                  <span class="o-card-tag">DE · PL · NL</span>
-                  <div class="o-card-info"><h3>City-to-City</h3><p>Done better.</p></div>
+                <!-- Card 3 -->
+                <div class="apl-card-wrap" data-index="3">
+                  <button class="apl-card">
+                    <img src="brand_assets/enterprise_agency.jpeg" alt="Enterprise & Agency" class="apl-card-img" loading="lazy">
+                    <div class="apl-card-top-grad"></div>
+                    <div class="apl-card-meta">
+                      <p class="apl-card-tag">Enterprise & Agency</p>
+                      <h3 class="apl-card-title">Corporate travel, simplified.</h3>
+                    </div>
+                  </button>
                 </div>
-
-                <div class="o-card" data-index="3">
-                  <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=600" class="o-card-bg" alt="Enterprise"/>
-                  <div class="o-card-overlay"></div>
-                  <span class="o-card-tag">Corporate</span>
-                  <div class="o-card-info"><h3>Enterprise</h3><p>Corporate, simplified.</p></div>
+                <!-- Card 4 -->
+                <div class="apl-card-wrap" data-index="4">
+                  <button class="apl-card">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop" alt="Chauffeur Service" class="apl-card-img" loading="lazy">
+                    <div class="apl-card-top-grad"></div>
+                    <div class="apl-card-meta">
+                      <p class="apl-card-tag">Chauffeur Service</p>
+                      <h3 class="apl-card-title">White-glove at every mile.</h3>
+                    </div>
+                  </button>
                 </div>
-
-                <div class="o-card" data-index="5">
-                  <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600" class="o-card-bg" alt="Long distance"/>
-                  <div class="o-card-overlay"></div>
-                  <span class="o-card-tag">500km+</span>
-                  <div class="o-card-info"><h3>Long Distance</h3><p>The road, reimagined.</p></div>
+                <!-- Card 5 -->
+                <div class="apl-card-wrap" data-index="5">
+                  <button class="apl-card">
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&auto=format&fit=crop" alt="Long Distance" class="apl-card-img" loading="lazy">
+                    <div class="apl-card-top-grad"></div>
+                    <div class="apl-card-meta">
+                      <p class="apl-card-tag">Long Distance</p>
+                      <h3 class="apl-card-title">The road, reimagined.</h3>
+                    </div>
+                  </button>
                 </div>
-
               </div>
             </div>
-            <span class="orbit-hint">hover to pause &bull; click to explore</span>
+            <!-- Apple Carousel Nav Arrows -->
+            <div class="apl-nav">
+              <button class="apl-nav-btn" id="apl-prev" disabled>
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button class="apl-nav-btn" id="apl-next">
+                <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
           </div>
 
         </div>
@@ -1008,9 +1062,12 @@
       
       <!-- Backgrounds -->
       <div class="fleet-bg-wrap">
-        <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=1600&auto=format&fit=crop" alt="Business Class" class="fleet-bg active" data-fleet-bg="business"/>
-        <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1600&auto=format&fit=crop" alt="First Class" class="fleet-bg" data-fleet-bg="first"/>
-        <img src="brand_assets/interior.jpeg" alt="Business Vans" class="fleet-bg" data-fleet-bg="van"/>
+        <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=1600&auto=format&fit=crop" alt="Business Sedan" class="fleet-bg active" data-fleet-bg="business_sedan"/>
+        <img src="brand_assets/interior.jpeg" alt="Business Van" class="fleet-bg" data-fleet-bg="business_van"/>
+        <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1600&auto=format&fit=crop" alt="First Class" class="fleet-bg" data-fleet-bg="first_class"/>
+        <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=1600&auto=format&fit=crop" alt="Economy Sedan" class="fleet-bg" data-fleet-bg="economy_sedan"/>
+        <img src="brand_assets/interior.jpeg" alt="Economy Van" class="fleet-bg" data-fleet-bg="economy_van"/>
+        <img src="brand_assets/interior.jpeg" alt="Minivan" class="fleet-bg" data-fleet-bg="minivan"/>
         <div class="fleet-overlay"></div>
       </div>
 
@@ -1025,18 +1082,21 @@
         <div class="fleet-main-col">
           <!-- Toggles -->
           <div class="fleet-tabs reveal reveal-delay-1">
-            <button class="fleet-tab active" data-fleet-target="business">Business Class</button>
-            <button class="fleet-tab" data-fleet-target="first">First Class</button>
-            <button class="fleet-tab" data-fleet-target="van">Business Vans</button>
+            <button class="fleet-tab active" data-fleet-target="business_sedan">Business Sedan</button>
+            <button class="fleet-tab" data-fleet-target="business_van">Business Van</button>
+            <button class="fleet-tab" data-fleet-target="first_class">First Class</button>
+            <button class="fleet-tab" data-fleet-target="economy_sedan">Economy Sedan</button>
+            <button class="fleet-tab" data-fleet-target="economy_van">Economy Van</button>
+            <button class="fleet-tab" data-fleet-target="minivan">Minivan</button>
           </div>
 
           <!-- Content Area -->
           <div class="fleet-content-area reveal reveal-delay-2">
             
-            <!-- Business Class Content -->
-            <div class="fleet-content-pane active" data-fleet-pane="business">
+            <!-- Business Sedan -->
+            <div class="fleet-content-pane active" data-fleet-pane="business_sedan">
               <h3>Refined Comfort.</h3>
-              <p>Our Business Class sedan is the perfect choice for seamless city travel and airport transfers, offering premium leather seating and a tranquil cabin environment.</p>
+              <p>Designed for professionals, our Business Sedan offers premium leather seating and a tranquil cabin environment, perfect for seamless city travel.</p>
               <div class="fleet-features">
                 <div class="fleet-feature"><span class="feature-icon">💺</span><span>Premium Leather</span></div>
                 <div class="fleet-feature"><span class="feature-icon">🤫</span><span>Quiet Cabin</span></div>
@@ -1045,8 +1105,20 @@
               </div>
             </div>
 
+            <!-- Business Van -->
+            <div class="fleet-content-pane" data-fleet-pane="business_van">
+              <h3>Interior Excellence.</h3>
+              <p>Experience the pinnacle of luxury in our Mercedes-Benz V-Class. Featuring a custom starlight roof, reclining leather seats, and dual-zone climate control, every detail is crafted for your comfort.</p>
+              <div class="fleet-features">
+                <div class="fleet-feature"><span class="feature-icon">✨</span><span>Starlight Roof</span></div>
+                <div class="fleet-feature"><span class="feature-icon">💺</span><span>Reclining Seats</span></div>
+                <div class="fleet-feature"><span class="feature-icon">❄️</span><span>Climate Control</span></div>
+                <div class="fleet-feature"><span class="feature-icon">📶</span><span>High-speed Wi-Fi</span></div>
+              </div>
+            </div>
+
             <!-- First Class Content -->
-            <div class="fleet-content-pane" data-fleet-pane="first">
+            <div class="fleet-content-pane" data-fleet-pane="first_class">
               <h3>The Ultimate Luxury.</h3>
               <p>Elevate your journey with our First Class experience. Enjoy extended legroom, massage seats, and an impeccably smooth ride tailored for executives.</p>
               <div class="fleet-features">
@@ -1057,15 +1129,39 @@
               </div>
             </div>
 
-            <!-- Vans Content -->
-            <div class="fleet-content-pane" data-fleet-pane="van">
-              <h3>Interior Excellence.</h3>
-              <p>Experience the pinnacle of luxury in our Mercedes-Benz V-Class. Featuring a custom starlight roof, reclining leather seats, and dual-zone climate control, every detail is crafted for your comfort.</p>
+            <!-- Economy Sedan -->
+            <div class="fleet-content-pane" data-fleet-pane="economy_sedan">
+              <h3>Smart & Efficient.</h3>
+              <p>Our Economy Sedan is the perfect choice for everyday city travel, offering a comfortable and cost-effective ride without compromising on reliability.</p>
               <div class="fleet-features">
-                <div class="fleet-feature"><span class="feature-icon">✨</span><span>Starlight Roof</span></div>
-                <div class="fleet-feature"><span class="feature-icon">💺</span><span>Reclining Seats</span></div>
+                <div class="fleet-feature"><span class="feature-icon">💺</span><span>Comfortable Seating</span></div>
+                <div class="fleet-feature"><span class="feature-icon">🌱</span><span>Eco-Friendly</span></div>
+                <div class="fleet-feature"><span class="feature-icon">💧</span><span>Complimentary Water</span></div>
+                <div class="fleet-feature"><span class="feature-icon">📶</span><span>Free Wi-Fi</span></div>
+              </div>
+            </div>
+
+            <!-- Economy Van -->
+            <div class="fleet-content-pane" data-fleet-pane="economy_van">
+              <h3>Practical & Roomy.</h3>
+              <p>The Economy Van is your go-to solution for practical group transport, offering essential comforts and space for everyone on a budget.</p>
+              <div class="fleet-features">
+                <div class="fleet-feature"><span class="feature-icon">👥</span><span>Group Transport</span></div>
+                <div class="fleet-feature"><span class="feature-icon">🧳</span><span>Roomy Interior</span></div>
                 <div class="fleet-feature"><span class="feature-icon">❄️</span><span>Climate Control</span></div>
-                <div class="fleet-feature"><span class="feature-icon">📶</span><span>High-speed Wi-Fi</span></div>
+                <div class="fleet-feature"><span class="feature-icon">📶</span><span>Free Wi-Fi</span></div>
+              </div>
+            </div>
+
+            <!-- Minivan -->
+            <div class="fleet-content-pane" data-fleet-pane="minivan">
+              <h3>Spacious Group Travel.</h3>
+              <p>Ideal for families or small groups, the Minivan provides ample room for passengers and luggage, ensuring everyone travels comfortably.</p>
+              <div class="fleet-features">
+                <div class="fleet-feature"><span class="feature-icon">👨‍👩‍👧‍👦</span><span>Extra Space</span></div>
+                <div class="fleet-feature"><span class="feature-icon">🧳</span><span>Large Luggage Capacity</span></div>
+                <div class="fleet-feature"><span class="feature-icon">❄️</span><span>Climate Control</span></div>
+                <div class="fleet-feature"><span class="feature-icon">📶</span><span>Free Wi-Fi</span></div>
               </div>
             </div>
 
@@ -1387,10 +1483,10 @@
       <div class="vehicle-list">
         <div class="vehicle-card">
           <div class="vehicle-img-wrap">
-            <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&auto=format&fit=crop" alt="Business Class"/>
+            <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&auto=format&fit=crop" alt="Business Sedan"/>
           </div>
           <div class="vehicle-info">
-            <h3>Business Class</h3>
+            <h3>Business Sedan</h3>
             <p>Mercedes-Benz E-Class, BMW 5 Series, or similar</p>
             <div class="vehicle-meta"><span>👤 3</span> <span>💼 2</span></div>
           </div>
@@ -1401,7 +1497,7 @@
             <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400&auto=format&fit=crop" alt="Business Van"/>
           </div>
           <div class="vehicle-info">
-            <h3>Business Van / SUV</h3>
+            <h3>Business Van</h3>
             <p>Mercedes-Benz V-Class, VW Multivan, or similar</p>
             <div class="vehicle-meta"><span>👤 6</span> <span>💼 6</span></div>
           </div>
@@ -1417,6 +1513,39 @@
             <div class="vehicle-meta"><span>👤 2</span> <span>💼 2</span></div>
           </div>
           <div class="vehicle-price"><div class="price">€145.00</div><button class="btn-select">Select</button></div>
+        </div>
+        <div class="vehicle-card">
+          <div class="vehicle-img-wrap">
+            <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&auto=format&fit=crop" alt="Economy Sedan"/>
+          </div>
+          <div class="vehicle-info">
+            <h3>Economy Sedan</h3>
+            <p>VW Passat, Skoda Superb, or similar</p>
+            <div class="vehicle-meta"><span>👤 3</span> <span>💼 2</span></div>
+          </div>
+          <div class="vehicle-price"><div class="price">€55.00</div><button class="btn-select">Select</button></div>
+        </div>
+        <div class="vehicle-card">
+          <div class="vehicle-img-wrap">
+            <img src="brand_assets/interior.jpeg" alt="Economy Van"/>
+          </div>
+          <div class="vehicle-info">
+            <h3>Economy Van</h3>
+            <p>Ford Transit Custom, VW Caravelle, or similar</p>
+            <div class="vehicle-meta"><span>👤 7</span> <span>💼 6</span></div>
+          </div>
+          <div class="vehicle-price"><div class="price">€95.00</div><button class="btn-select">Select</button></div>
+        </div>
+        <div class="vehicle-card">
+          <div class="vehicle-img-wrap">
+            <img src="brand_assets/interior.jpeg" alt="Minivan"/>
+          </div>
+          <div class="vehicle-info">
+            <h3>Minivan</h3>
+            <p>VW Touran, Ford Galaxy, or similar</p>
+            <div class="vehicle-meta"><span>👤 5</span> <span>💼 4</span></div>
+          </div>
+          <div class="vehicle-price"><div class="price">€75.00</div><button class="btn-select">Select</button></div>
         </div>
       </div>
     </div>
@@ -1713,26 +1842,26 @@
     const svcData = [
       {
         category: 'Airport Transfers',
-        title: 'Smooth landings, every time.',
-        src: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&auto=format&fit=crop',
-        body: 'Delayed flight? No problem. Our chauffeurs monitor your flight in real time and adjust accordingly. Every airport transfer includes 60 minutes of complimentary wait time, so you never feel rushed after landing.'
+        title: 'Reliable Airport Transfers for a Stress-Free Arrival',
+        src: 'brand_assets/airport_transfer.jpeg',
+        body: 'Enjoy a smooth landing every time with our professional pickup service. We take the stress out of travel by providing real-time flight tracking\u2014our drivers monitor your arrival and automatically adjust for delays. To give you total peace of mind, every booking includes one hour of complimentary wait time.'
       },
       {
         category: 'Hourly & Full Day Hire',
-        title: 'Seize the day.',
-        src: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1200&auto=format&fit=crop',
-        body: 'Reserve a dedicated chauffeur for anywhere from 2 to 24 hours. Whether you have back-to-back meetings, a full day of sightseeing, or a special occasion, your driver stays on standby for the duration.'
+        title: 'Seize the Day with Flexible Hourly driver Services',
+        src: 'brand_assets/hourly_hire.jpeg',
+        body: 'Experience ultimate freedom with our dedicated chauffeur service, available for bookings from 2 to 24 hours. Whether you\u2019re attending back-to-back meetings or exploring the city, your private driver remains on standby for as long as you need. Enjoy the luxury of a personalized schedule with a driver who waits for you, not the other way around.'
       },
       {
         category: 'City-to-City',
         title: 'Between cities, done better.',
-        src: 'https://images.unsplash.com/photo-1465447142348-e9952c393450?w=1200&auto=format&fit=crop',
+        src: 'brand_assets/City-to-city.jpeg',
         body: 'Turn long-distance journeys into productive, comfortable travel. Arrive at your destination refreshed and ready — not stressed from motorways, delays, or crowded train carriages.'
       },
       {
         category: 'Enterprise & Agency',
         title: 'Corporate travel, simplified.',
-        src: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop',
+        src: 'brand_assets/enterprise_agency.jpeg',
         body: 'One platform for companies and travel agencies to book, track, and account for every journey. Centralised billing, detailed reporting, and a dedicated account manager — all included.'
       },
       {
@@ -1930,43 +2059,66 @@
     signinClose.addEventListener('click', closeSignin);
     signinBg.addEventListener('click', closeSignin);
 
-    /* ── AUTOCOMPLETE BERLIN/BRANDENBURG ── */
-    const locations = [
-      'Berlin Mitte', 'Berlin Prenzlauer Berg', 'Berlin Friedrichshain', 'Berlin Kreuzberg',
-      'Berlin Charlottenburg', 'Berlin Neukölln', 'Berlin Schöneberg', 'Berlin Steglitz',
-      'Berlin Zehlendorf', 'Berlin Tempelhof', 'Berlin Brandenburg Airport (BER)',
-      'Berlin Hauptbahnhof (Central Station)', 'Ostbahnhof', 'Alexanderplatz Station',
-      'Friedrichstraße Station', 'Zoologischer Garten', 'Südkreuz', 'Potsdamer Platz',
-      'Brandenburg Gate', 'Reichstag Building', 'Checkpoint Charlie', 'East Side Gallery',
-      'Potsdam City Center', 'Sanssouci Park (Potsdam)', 'Brandenburg an der Havel',
-      'Kurfürstendamm (Ku\'damm)', 'Museum Island', 'Gendarmenmarkt', 'Victory Column'
-    ];
-
+    /* ── AUTOCOMPLETE REAL DATA (Nominatim OpenStreetMap API) ── */
     function setupAutocomplete(inputId, dropdownId) {
       const input = document.getElementById(inputId);
       const dropdown = document.getElementById(dropdownId);
+      let debounceTimeout;
 
       input.addEventListener('input', () => {
-        const val = input.value.toLowerCase();
-        dropdown.innerHTML = '';
-        if (!val || val.length < 1) { dropdown.classList.remove('active'); return; }
+        clearTimeout(debounceTimeout);
+        const val = input.value;
+        
+        if (!val || val.length < 3) { 
+          dropdown.innerHTML = '';
+          dropdown.classList.remove('active'); 
+          return; 
+        }
 
-        const filtered = locations.filter(loc => loc.toLowerCase().includes(val)).slice(0, 5);
-        if (filtered.length === 0) { dropdown.classList.remove('active'); return; }
-
-        filtered.forEach(loc => {
-          const item = document.createElement('div');
-          item.className = 'autocomplete-item';
-          const regex = new RegExp(`(${val})`, 'gi');
-          const highlighted = loc.replace(regex, '<strong>$1</strong>');
-          item.innerHTML = `<span class="autocomplete-icon">📍</span><span>${highlighted}</span>`;
-          item.addEventListener('click', () => {
-            input.value = loc;
-            dropdown.classList.remove('active');
-          });
-          dropdown.appendChild(item);
-        });
+        // Show a loading indicator
+        dropdown.innerHTML = '<div class="autocomplete-item"><span class="autocomplete-icon">⏳</span><span style="color:rgba(0,0,0,0.5);">Searching...</span></div>';
         dropdown.classList.add('active');
+
+        debounceTimeout = setTimeout(async () => {
+          try {
+            // Using OpenStreetMap Nominatim API for free real-world places autocomplete
+            // Note: In production, consider a dedicated API like Google Places or Mapbox
+            const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val)}&format=json&addressdetails=1&limit=5`);
+            const data = await response.json();
+            
+            dropdown.innerHTML = '';
+            
+            if (!data || data.length === 0) {
+              dropdown.innerHTML = '<div class="autocomplete-item"><span style="color:rgba(0,0,0,0.5);">No results found</span></div>';
+              return;
+            }
+
+            data.forEach(place => {
+              const item = document.createElement('div');
+              item.className = 'autocomplete-item';
+              
+              // Extract a clean name and sub-address
+              const mainName = place.name || place.display_name.split(',')[0];
+              const subDetails = place.display_name.split(',').slice(1, 3).join(',').trim();
+              
+              item.innerHTML = `
+                <span class="autocomplete-icon">📍</span>
+                <div style="display:flex; flex-direction:column;">
+                  <strong>${mainName}</strong>
+                  <span style="font-size: 11px; color: rgba(0,0,0,0.5);">${subDetails}</span>
+                </div>
+              `;
+              
+              item.addEventListener('click', () => {
+                input.value = place.display_name; // Fill input with full address or mainName depending on preference
+                dropdown.classList.remove('active');
+              });
+              dropdown.appendChild(item);
+            });
+          } catch (error) {
+            dropdown.innerHTML = '<div class="autocomplete-item"><span style="color:rgba(0,0,0,0.5);">Error fetching results</span></div>';
+          }
+        }, 500); // 500ms debounce to prevent API spam
       });
 
       document.addEventListener('click', (e) => {
@@ -2063,10 +2215,10 @@
   <script>
     /* SDP ORBIT SPLIT PANEL */
     var SDP_DATA = {
-      0: { eyebrow:'Transfer Service', title:'Airport Transfers', subtitle:'Seamless journeys, from gate to destination.', desc:'Whether you are arriving or departing, our meet-and-greet chauffeurs ensure a stress-free transition. We monitor your flight in real-time, so we are always there.', tag:'BER \u00b7 TXL \u00b7 SXF', img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1400&auto=format&fit=crop', features:[{icon:'\u2708\ufe0f',title:'Flight Monitoring',desc:'We track your flight in real-time'},{icon:'\uD83E\uDEA7',title:'Meet & Greet',desc:'Chauffeur waiting with name sign'},{icon:'\u23f1\ufe0f',title:'60 min Free Wait',desc:'Included for all airport rides'},{icon:'\uD83E\uDDF3',title:'Luggage Assist',desc:'Help loading and unloading bags'}] },
-      1: { eyebrow:'Flexible Hire', title:'Hourly Hire', subtitle:'Your schedule. Your rules. Your chauffeur.', desc:'Book your chauffeur for 2 to 24 hours. Perfect for city meetings, events, or a full day of appointments. Multiple stops, no fixed route.', tag:'2 \u2013 24 Hours', img:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDDFA\ufe0f',title:'Multiple Stops',desc:'Unlimited destinations per booking'},{icon:'\uD83D\uDCC5',title:'Flexible Duration',desc:'2hr minimum, up to 24 hours'},{icon:'\uD83D\uDCDE',title:'On-call Standby',desc:'Chauffeur waits while you meet'},{icon:'\uD83C\uDFD9\ufe0f',title:'Berlin-Wide',desc:'Full city & Brandenburg coverage'}] },
-      2: { eyebrow:'Intercity Travel', title:'City-to-City', subtitle:'Between cities, done beautifully.', desc:'Comfortable, door-to-door intercity travel across Germany and beyond. No trains, no queues, no compromises. Fixed flat rates â€” you always know what you will pay.', tag:'DE \u00b7 PL \u00b7 NL \u00b7 AT', img:'https://images.unsplash.com/photo-1465447142348-e9952c393450?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDCB6',title:'Flat Rate Pricing',desc:'Transparent, all-inclusive fare'},{icon:'\uD83D\uDEE3\ufe0f',title:'Any Route',desc:'Germany and neighbouring countries'},{icon:'\u2615',title:'Comfort Stops',desc:'Planned breaks on request'},{icon:'\uD83D\uDD07',title:'Private Cabin',desc:'Complete privacy, zero interruptions'}] },
-      3: { eyebrow:'Corporate Travel', title:'Enterprise', subtitle:'Corporate travel, effortlessly managed.', desc:'Streamline your company ground transportation with TAZ Enterprise. Centralised billing, dedicated account management, and consistent service standards.', tag:'Corporate Accounts', img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&auto=format&fit=crop', features:[{icon:'\uD83C\uDFE2',title:'Central Billing',desc:'Single invoice for all trips'},{icon:'\uD83D\uDCCA',title:'Travel Reporting',desc:'Usage analytics and cost centres'},{icon:'\uD83D\uDC54',title:'Dedicated Account',desc:'Personal account manager'},{icon:'\u26A1',title:'Priority Dispatch',desc:'First in line, every time'}] },
+      0: { eyebrow:'Transfer Service', title:'Airport Transfers', subtitle:'Reliable Airport Transfers for a Stress-Free Arrival', desc:'Enjoy a smooth landing every time with our professional pickup service. We take the stress out of travel by providing real-time flight tracking\u2014our drivers monitor your arrival and automatically adjust for delays. To give you total peace of mind, every booking includes one hour of complimentary wait time.', tag:'BER \u00b7 TXL \u00b7 SXF', img:'brand_assets/airport_transfer.jpeg', features:[{icon:'\u2708\ufe0f',title:'Flight Monitoring',desc:'We track your flight in real-time'},{icon:'\uD83E\uDEA7',title:'Meet & Greet',desc:'Chauffeur waiting with name sign'},{icon:'\u23f1\ufe0f',title:'60 min Free Wait',desc:'Included for all airport rides'},{icon:'\uD83E\uDDF3',title:'Luggage Assist',desc:'Help loading and unloading bags'}] },
+      1: { eyebrow:'Flexible Hire', title:'Hourly Hire', subtitle:'Seize the Day with Flexible Hourly driver Services', desc:'Experience ultimate freedom with our dedicated chauffeur service, available for bookings from 2 to 24 hours. Whether you\u2019re attending back-to-back meetings or exploring the city, your private driver remains on standby for as long as you need. Enjoy the luxury of a personalized schedule with a driver who waits for you, not the other way around.', tag:'2 \u2013 24 Hours', img:'brand_assets/hourly_hire.jpeg', features:[{icon:'\uD83D\uDDFA\ufe0f',title:'Multiple Stops',desc:'Unlimited destinations per booking'},{icon:'\uD83D\uDCC5',title:'Flexible Duration',desc:'2hr minimum, up to 24 hours'},{icon:'\uD83D\uDCDE',title:'On-call Standby',desc:'Chauffeur waits while you meet'},{icon:'\uD83C\uDFD9\ufe0f',title:'Berlin-Wide',desc:'Full city & Brandenburg coverage'}] },
+      2: { eyebrow:'Intercity Travel', title:'City-to-City', subtitle:'Between cities, done beautifully.', desc:'Comfortable, door-to-door intercity travel across Germany and beyond. No trains, no queues, no compromises. Fixed flat rates â€” you always know what you will pay.', tag:'DE \u00b7 PL \u00b7 NL \u00b7 AT', img:'brand_assets/City-to-city.jpeg', features:[{icon:'\uD83D\uDCB6',title:'Flat Rate Pricing',desc:'Transparent, all-inclusive fare'},{icon:'\uD83D\uDEE3\ufe0f',title:'Any Route',desc:'Germany and neighbouring countries'},{icon:'\u2615',title:'Comfort Stops',desc:'Planned breaks on request'},{icon:'\uD83D\uDD07',title:'Private Cabin',desc:'Complete privacy, zero interruptions'}] },
+      3: { eyebrow:'Corporate Travel', title:'Enterprise', subtitle:'Corporate travel, effortlessly managed.', desc:'Streamline your company ground transportation with TAZ Enterprise. Centralised billing, dedicated account management, and consistent service standards.', tag:'Corporate Accounts', img:'brand_assets/enterprise_agency.jpeg', features:[{icon:'\uD83C\uDFE2',title:'Central Billing',desc:'Single invoice for all trips'},{icon:'\uD83D\uDCCA',title:'Travel Reporting',desc:'Usage analytics and cost centres'},{icon:'\uD83D\uDC54',title:'Dedicated Account',desc:'Personal account manager'},{icon:'\u26A1',title:'Priority Dispatch',desc:'First in line, every time'}] },
       4: { eyebrow:'Premium Service', title:'Chauffeur', subtitle:'White-glove luxury, every single mile.', desc:'Our most exclusive service. A professionally dressed, vetted chauffeur. Privacy glass, chilled water, and absolute discretion. For moments that demand perfection.', tag:'White-Glove', img:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDEE1\ufe0f',title:'Privacy Glass',desc:'Tinted windows, complete discretion'},{icon:'\uD83C\uDFA9',title:'Suited Chauffeur',desc:'Professionally dressed drivers'},{icon:'\uD83C\uDF39',title:'Personalisation',desc:'Pre-set preferences for regulars'},{icon:'\uD83D\uDCA7',title:'Refreshments',desc:'Chilled water and amenity kit'}] },
       5: { eyebrow:'Long Haul', title:'Long Distance', subtitle:'The road, reimagined for every kilometre.', desc:'For journeys over 500km, our long-distance service provides unrivalled comfort across borders. Business-class legroom, Wi-Fi, and a driver who knows the road.', tag:'500 km+', img:'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDECB\ufe0f',title:'Reclining Seats',desc:'Premium comfort for long runs'},{icon:'\uD83D\uDCF6',title:'Onboard Wi-Fi',desc:'Stay connected all journey'},{icon:'\uD83C\uDF0D',title:'International',desc:'Cross-border with one booking'},{icon:'\uD83D\uDD0B',title:'Device Charging',desc:'USB-C and wireless chargers'}] }
     };
