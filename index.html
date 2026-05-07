@@ -112,16 +112,72 @@
     .lang-option.active::after { content: '✓'; margin-left: auto; color: var(--gold); font-size: 12px; }
 
     /* ── HERO ── */
-    .hero { position: relative; height: 100vh; min-height: 650px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 215px; overflow: hidden; }
+    .hero { position: relative; height: 100vh; min-height: 650px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 180px; overflow: hidden; }
     .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 15%; transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1); }
     .hero-bg-off { opacity: 1; z-index: 0; }
     .hero-bg-on  { opacity: 0; z-index: 1; }
     .hero:hover .hero-bg-off { opacity: 0; }
     .hero:hover .hero-bg-on  { opacity: 1; }
-    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,.15) 50%, rgba(0,0,0,.55) 100%); z-index: 2; transition: background 0.7s ease; }
-    .hero:hover .hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,.5) 0%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.5) 100%); }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, rgba(0,0,0,.38) 45%, rgba(0,0,0,.78) 100%); z-index: 2; transition: background 0.7s ease; }
+    .hero:hover .hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,.65) 0%, rgba(0,0,0,.28) 45%, rgba(0,0,0,.72) 100%); }
     .hero-content { position: relative; z-index: 3; text-align: center; width: 100%; max-width: 1200px; padding: 0 24px; }
-    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(40px,6vw,80px); color: #fff; font-weight: 400; margin-bottom: 32px; letter-spacing: -1px; line-height: 1.1; text-shadow: 0 2px 32px rgba(0,0,0,.5); }
+
+    /* Hero eyebrow */
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 22px;
+      opacity: 0; animation: heroFadeUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards 3.0s;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: ''; display: inline-block; width: 28px; height: 1px;
+      background: var(--gold); opacity: 0.7;
+    }
+
+    /* Hero headline */
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(44px, 6.5vw, 86px); color: #fff; font-weight: 400;
+      margin-bottom: 20px; letter-spacing: -1px; line-height: 1.05;
+      text-shadow: 0 4px 40px rgba(0,0,0,.7), 0 1px 0 rgba(0,0,0,.5);
+      opacity: 0; animation: heroFadeUp 0.8s cubic-bezier(0.16,1,0.3,1) forwards 3.2s;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold-bright); }
+
+    /* Hero sub-copy */
+    .hero-sub {
+      font-size: clamp(15px, 1.8vw, 18px); color: rgba(255,255,255,0.68);
+      margin-bottom: 36px; font-weight: 300; line-height: 1.65;
+      max-width: 500px; margin-left: auto; margin-right: auto;
+      opacity: 0; animation: heroFadeUp 0.8s cubic-bezier(0.16,1,0.3,1) forwards 3.4s;
+    }
+
+    /* Trust badges */
+    .hero-trust {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-top: 28px; flex-wrap: wrap;
+      opacity: 0; animation: heroFadeUp 0.8s cubic-bezier(0.16,1,0.3,1) forwards 3.8s;
+    }
+    .trust-badge {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; color: rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px; padding: 7px 14px; backdrop-filter: blur(12px);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .trust-badge:hover { border-color: rgba(212,162,0,0.4); color: rgba(255,255,255,0.85); }
+    .trust-badge strong { color: #fff; font-weight: 600; }
+    .trust-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+
+    /* Booking bar animate */
+    .hero .trip-toggle, .hero .booking-bar {
+      opacity: 0; animation: heroFadeUp 0.8s cubic-bezier(0.16,1,0.3,1) forwards 3.6s;
+    }
+
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
 
     /* Trip toggle */
     .trip-toggle { display: inline-flex; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.15); border-radius: 40px; padding: 4px; margin-bottom: 12px; backdrop-filter: blur(8px); }
@@ -225,8 +281,8 @@
     .letter-animate.visible { letter-spacing: -0.02em; filter: blur(0); opacity: 1; }
 
     /* ── SECTION BASE ── */
-    section { position: relative; width: 100%; min-height: 400px; background: #fff; transform: translateZ(0); }
-    .deck-section { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; z-index: 1; overflow: hidden; background: #fff; }
+    section { position: relative; width: 100%; min-height: 400px; background: var(--dark); transform: translateZ(0); }
+    .deck-section { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; z-index: 1; overflow: hidden; background: var(--dark); }
     .section-inner { max-width: 1200px; margin: 0 auto; width: 100%; position: relative; z-index: 2; transform: translateZ(0); }
 
     /* ── SERVICES CARDS ── */
@@ -268,7 +324,7 @@
 
     /* ─ Cards panel — fills 100vh, centers carousel ─ */
     .panel-cards {
-      background: #f7f4ef;
+      background: #0a0e1a;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -411,19 +467,22 @@
     .exp-cin-heading em { color: var(--gold); font-style: italic; display: block; }
     .exp-cin-sub { max-width: 360px; font-size: 15px; color: rgba(255,255,255,0.45); line-height: 1.7; flex-shrink: 0; padding-bottom: 8px; }
     .exp-cin-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
-    .exp-cin-card { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 3/4; cursor: default; transition: box-shadow 0.5s ease; }
-    .exp-cin-card:hover { box-shadow: 0 40px 100px rgba(0,0,0,0.8); }
-    .exp-cin-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.55) saturate(0.75); transition: filter 0.6s ease, transform 0.6s ease; }
-    .exp-cin-card:hover .exp-cin-img { filter: brightness(0.85) saturate(1.1); transform: scale(1.06); }
-    .exp-cin-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 100%); }
+    .exp-cin-card { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 3/4; cursor: default; transition: box-shadow 0.5s ease, transform 0.5s cubic-bezier(0.4,0,0.2,1); }
+    .exp-cin-card:hover { box-shadow: 0 48px 120px rgba(0,0,0,0.85), 0 0 0 1px rgba(201,168,76,0.2); transform: translateY(-6px); }
+    .exp-cin-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5) saturate(0.7); transition: filter 0.7s ease, transform 0.7s ease; }
+    .exp-cin-card:hover .exp-cin-img { filter: brightness(0.75) saturate(1.15); transform: scale(1.07); }
+    .exp-cin-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.05) 100%); }
+    /* Gold shimmer strip along bottom edge on hover */
+    .exp-cin-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, transparent, var(--gold), transparent); opacity: 0; transition: opacity 0.4s ease; }
+    .exp-cin-card:hover::after { opacity: 1; }
     .exp-cin-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 36px 32px; }
-    .exp-cin-num { display: block; font-size: 9px; font-weight: 700; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 14px; }
-    .exp-cin-line { width: 28px; height: 2px; background: linear-gradient(to right, var(--gold), transparent); margin-bottom: 14px; transition: width 0.5s ease; }
-    .exp-cin-card:hover .exp-cin-line { width: 60px; }
-    .exp-cin-body h3 { font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 30px); font-weight: 400; color: #fff; margin: 0 0 10px; line-height: 1.1; }
-    .exp-cin-body p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.65; margin: 0; max-height: 0; overflow: hidden; transition: max-height 0.5s ease, opacity 0.5s ease; opacity: 0; }
+    .exp-cin-num { display: block; font-size: 9px; font-weight: 700; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 14px; opacity: 0.8; }
+    .exp-cin-line { width: 28px; height: 1px; background: linear-gradient(to right, var(--gold), transparent); margin-bottom: 16px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+    .exp-cin-card:hover .exp-cin-line { width: 72px; }
+    .exp-cin-body h3 { font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 32px); font-weight: 400; color: #fff; margin: 0 0 10px; line-height: 1.08; letter-spacing: -0.02em; }
+    .exp-cin-body p { font-size: 13px; color: rgba(255,255,255,0.58); line-height: 1.7; margin: 0; max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease; opacity: 0; }
     .exp-cin-card:hover .exp-cin-body p { max-height: 80px; opacity: 1; }
-    .exp-cin-corner-tag { position: absolute; top: 20px; right: 20px; font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.5); background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.1); }
+    .exp-cin-corner-tag { position: absolute; top: 20px; right: 20px; font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); background: rgba(0,0,0,0.55); backdrop-filter: blur(10px); padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(201,168,76,0.3); }
     @media (max-width: 900px) {
       .exp-cin-header { flex-direction: column; align-items: flex-start; margin-bottom: 48px; }
       .exp-cin-grid { grid-template-columns: 1fr; }
@@ -446,20 +505,26 @@
     .stat-item p { font-size: 14px; color: rgba(255,255,255,.4); line-height: 1.6; }
 
     /* ── TESTIMONIALS ── */
-    .testimonials-section { background: #f7f4ef; padding: 30px 48px; }
-    .testimonials-inner { max-width: 1200px; margin: 0 auto; }
-    .testimonials-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px,4vw,56px); font-weight: 400; color: #1a1a1a; margin-bottom: 60px; text-align: center; }
-    .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
-    .testimonial-card { background: #fff; border-radius: 20px; padding: 36px 32px; box-shadow: 0 2px 16px rgba(0,0,0,.05); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s; }
-    .testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.08); }
-    .testimonial-stars { color: var(--gold); font-size: 16px; letter-spacing: 2px; margin-bottom: 16px; }
-    .testimonial-text { font-size: 15px; color: #444; line-height: 1.7; margin-bottom: 24px; font-style: italic; }
-    .testimonial-text::before { content: '\201C'; }
-    .testimonial-text::after  { content: '\201D'; }
+    .testimonials-section { background: #080b12; padding: 100px 48px; border-top: 1px solid rgba(255,255,255,0.06); position: relative; overflow: hidden; }
+    /* Subtle gold radial glow at centre top */
+    .testimonials-section::before { content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%); width: 600px; height: 400px; background: radial-gradient(ellipse at center, rgba(201,168,76,0.07) 0%, transparent 70%); pointer-events: none; }
+    .testimonials-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .testimonials-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); text-align: center; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .testimonials-eyebrow::before, .testimonials-eyebrow::after { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--gold); opacity: 0.6; }
+    .testimonials-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px,4vw,56px); font-weight: 400; color: #fff; margin-bottom: 60px; text-align: center; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .testimonial-card { background: #0d1120; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 36px 32px; transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s, box-shadow 0.25s; position: relative; overflow: hidden; }
+    .testimonial-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent); opacity: 0; transition: opacity 0.3s; }
+    .testimonial-card:hover { transform: translateY(-4px); border-color: rgba(201,168,76,0.25); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .testimonial-card:hover::before { opacity: 1; }
+    .testimonial-stars { color: var(--gold); font-size: 15px; letter-spacing: 3px; margin-bottom: 18px; }
+    .testimonial-text { font-size: 15px; color: rgba(255,255,255,0.62); line-height: 1.75; margin-bottom: 28px; font-style: italic; }
+    .testimonial-text::before { content: '\201C'; color: var(--gold); font-size: 20px; }
+    .testimonial-text::after  { content: '\201D'; color: var(--gold); font-size: 20px; }
     .testimonial-author { display: flex; align-items: center; gap: 14px; }
-    .testimonial-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--dark), #2a3050); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--gold); font-weight: 700; flex-shrink: 0; font-family: 'Playfair Display', serif; }
-    .testimonial-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
-    .testimonial-meta { font-size: 12px; color: #999; margin-top: 2px; }
+    .testimonial-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #1c2235, #2a3050); border: 1px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--gold); font-weight: 700; flex-shrink: 0; font-family: 'Playfair Display', serif; }
+    .testimonial-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .testimonial-meta { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
 
     /* ── SUSTAINABILITY ── */
     .sustainability-section { background: var(--dark-2); padding: 20px 48px; text-align: center; }
@@ -781,7 +846,7 @@
           <a href="#" class="nav-drop-item">Hourly hire</a>
           <a href="#" class="nav-drop-item">City-to-city rides</a>
           <a href="#" class="nav-drop-item">Airport transfers</a>
-          <a href="#" class="nav-drop-item">Chauffeur service</a>
+          <a href="#" class="nav-drop-item">Driver service</a>
         </div>
       </div>
       <div class="nav-item">
@@ -792,7 +857,7 @@
           <a href="#" class="nav-drop-item">Travel agencies</a>
         </div>
       </div>
-      <a href="#">For chauffeurs</a>
+      <a href="#">For drivers</a>
       <a href="help.html">Help</a>
       <div class="nav-item">
         <button class="nav-btn" id="nav-lang">
@@ -827,7 +892,7 @@
   <div class="mobile-nav" id="mobile-nav">
     <a href="#">Our services</a>
     <a href="#">For business</a>
-    <a href="#">For chauffeurs</a>
+    <a href="#">For drivers</a>
     <a href="help.html">Help</a>
     <button class="nav-btn mobile-signin">Sign in</button>
   </div>
@@ -840,7 +905,9 @@
       <img class="hero-bg hero-bg-on"  src="brand_assets/lights-on.jpeg"  alt=""/>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <h1>Your chauffeur awaits.</h1>
+        <p class="hero-eyebrow">Premium Transfer — Berlin</p>
+        <h1>Your driver <em>awaits.</em></h1>
+        <p class="hero-sub">Private, punctual, premium. Airport transfers, city rides&nbsp;&amp; hourly hire — available 24/7.</p>
         <div class="trip-toggle">
           <input type="radio" name="trip" id="one-way" checked/>
           <label for="one-way">One way</label>
@@ -898,6 +965,12 @@
             <button class="btn-primary" onclick="window.location.href='booking.html'">View options</button>
           </div>
         </div>
+        <div class="hero-trust">
+          <div class="trust-badge"><strong>5.0 ★</strong><span class="trust-sep"></span><span>Rated excellent</span></div>
+          <div class="trust-badge"><strong>2,400+</strong><span class="trust-sep"></span><span>Rides completed</span></div>
+          <div class="trust-badge"><strong>24 / 7</strong><span class="trust-sep"></span><span>Always available</span></div>
+          <div class="trust-badge"><strong>3 min</strong><span class="trust-sep"></span><span>Avg. booking time</span></div>
+        </div>
       </div>
       <div class="scroll-indicator" onclick="window.scrollTo({top: window.innerHeight, behavior: 'smooth'})">
         <div class="mouse"><div class="wheel"></div></div>
@@ -912,7 +985,7 @@
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Khalid A.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">BER → city · just now</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Sophie M.</span><span class="ticker-sep">·</span><span class="ticker-service">Hourly Hire</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin Mitte · 2 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Rashid A.</span><span class="ticker-sep">·</span><span class="ticker-service">City-to-City</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Hamburg · 4 min ago</span></div>
-        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Lena B.</span><span class="ticker-sep">·</span><span class="ticker-service">Chauffeur Service</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Charlottenburg · 6 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Lena B.</span><span class="ticker-sep">·</span><span class="ticker-service">Driver Service</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Charlottenburg · 6 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Marcus T.</span><span class="ticker-sep">·</span><span class="ticker-service">Enterprise</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Corporate account · 9 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Amira K.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">TXL pickup · 11 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">David H.</span><span class="ticker-sep">·</span><span class="ticker-service">Long Distance</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Munich · 15 min ago</span></div>
@@ -921,7 +994,7 @@
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Khalid A.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">BER → city · just now</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Sophie M.</span><span class="ticker-sep">·</span><span class="ticker-service">Hourly Hire</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin Mitte · 2 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Rashid A.</span><span class="ticker-sep">·</span><span class="ticker-service">City-to-City</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Hamburg · 4 min ago</span></div>
-        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Lena B.</span><span class="ticker-sep">·</span><span class="ticker-service">Chauffeur Service</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Charlottenburg · 6 min ago</span></div>
+        <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Lena B.</span><span class="ticker-sep">·</span><span class="ticker-service">Driver Service</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Charlottenburg · 6 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Marcus T.</span><span class="ticker-sep">·</span><span class="ticker-service">Enterprise</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Corporate account · 9 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">Amira K.</span><span class="ticker-sep">·</span><span class="ticker-service">Airport Transfer</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">TXL pickup · 11 min ago</span></div>
         <div class="ticker-item"><span class="ticker-bullet"></span><span class="ticker-name">David H.</span><span class="ticker-sep">·</span><span class="ticker-service">Long Distance</span><span class="ticker-sep">·</span><span class="ticker-stars">★★★★★</span><span class="ticker-sep">·</span><span class="ticker-detail">Berlin → Munich · 15 min ago</span></div>
@@ -1006,10 +1079,10 @@
                 <!-- Card 4 -->
                 <div class="apl-card-wrap" data-index="4">
                   <button class="apl-card">
-                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop" alt="Chauffeur Service" class="apl-card-img" loading="lazy">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop" alt="Driver Service" class="apl-card-img" loading="lazy">
                     <div class="apl-card-top-grad"></div>
                     <div class="apl-card-meta">
-                      <p class="apl-card-tag">Chauffeur Service</p>
+                      <p class="apl-card-tag">Driver Service</p>
                       <h3 class="apl-card-title">White-glove at every mile.</h3>
                     </div>
                   </button>
@@ -1195,7 +1268,7 @@
         </div>
 
         <div class="exp-cin-card">
-          <img class="exp-cin-img" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop" alt="Music and ambience"/>
+          <img class="exp-cin-img" src="brand_assets/interior.jpeg" alt="Luxury cabin interior" style="object-position: center 40%;"/>
           <div class="exp-cin-overlay"></div>
           <span class="exp-cin-corner-tag">In Cabin</span>
           <div class="exp-cin-body">
@@ -1207,7 +1280,7 @@
         </div>
 
         <div class="exp-cin-card">
-          <img class="exp-cin-img" src="https://images.unsplash.com/photo-1616400619175-5beda3a17896?w=800&auto=format&fit=crop" alt="Stay connected"/>
+          <img class="exp-cin-img" src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&auto=format&fit=crop" alt="Stay connected"/>
           <div class="exp-cin-overlay"></div>
           <span class="exp-cin-corner-tag">Connectivity</span>
           <div class="exp-cin-body">
@@ -1276,7 +1349,7 @@
           <div class="stat-item reveal reveal-delay-1">
             <div class="stat-number">500<sup>+</sup></div>
             <h3>Cities worldwide</h3>
-            <p>Expert local chauffeurs wherever you need to go</p>
+            <p>Expert local drivers wherever you need to go</p>
           </div>
           <div class="stat-item reveal reveal-delay-2">
             <div class="stat-number">4.9<sup>★</sup></div>
@@ -1295,12 +1368,12 @@
     <!-- TESTIMONIALS -->
     <section class="testimonials-section">
       <div class="testimonials-inner">
-        <p class="eyebrow reveal" style="text-align:center;">What our riders say</p>
-        <h2 class="reveal reveal-delay-1">Trusted by thousands.</h2>
+        <p class="testimonials-eyebrow reveal">What our riders say</p>
+        <h2 class="reveal reveal-delay-1">Trusted by <em style="font-style:italic; color:var(--gold);">thousands.</em></h2>
         <div class="testimonials-grid">
           <div class="testimonial-card reveal reveal-delay-1">
             <div class="testimonial-stars">★★★★★</div>
-            <p class="testimonial-text">Absolutely flawless from start to finish. The chauffeur was waiting when I landed, despite my flight being delayed. This is how travel should feel.</p>
+            <p class="testimonial-text">Absolutely flawless from start to finish. The driver was waiting when I landed, despite my flight being delayed. This is how travel should feel.</p>
             <div class="testimonial-author">
               <div class="testimonial-avatar">S</div>
               <div>
@@ -1396,7 +1469,7 @@
           <li><a href="#">Press</a></li>
           <li><a href="#">Blog</a></li>
           <li><a href="#">Green initiatives</a></li>
-          <li><a href="#">Become a chauffeur</a></li>
+          <li><a href="#">Become a driver</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -1424,7 +1497,7 @@
         <ul>
           <li><a href="#">City-to-city rides</a></li>
           <li><a href="#">Limousine service</a></li>
-          <li><a href="#">Chauffeur service</a></li>
+          <li><a href="#">Driver service</a></li>
           <li><a href="#">Private car service</a></li>
           <li><a href="#">Airport transfer</a></li>
           <li><a href="#">All countries</a></li>
@@ -1456,7 +1529,7 @@
     <div class="modal-content signin-content stagger-parent" style="background:rgba(10,14,26,0.95); backdrop-filter:blur(32px); border:1px solid rgba(255,255,255,0.1); width:100%; max-width:440px; padding:60px 48px; border-radius:32px; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1001;">
       <button class="modal-close" id="signin-modal-close" style="position:absolute; top:24px; right:24px; background:none; border:none; color:#fff; font-size:32px; cursor:pointer; opacity:0.5; transition:opacity 0.2s;">&times;</button>
       <h2 class="reveal" style="font-family:var(--font-display); color:#fff; font-size:36px; margin-bottom:12px;">Welcome back</h2>
-      <p class="reveal" style="color:rgba(255,255,255,0.6); margin-bottom:40px;">Sign in to your Berlin chauffeur portal.</p>
+      <p class="reveal" style="color:rgba(255,255,255,0.6); margin-bottom:40px;">Sign in to your Berlin driver portal.</p>
       <form class="reveal stagger-parent">
         <div class="input-group reveal" style="margin-bottom:24px;">
           <label style="display:block; color:rgba(255,255,255,0.8); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Email address</label>
@@ -1850,7 +1923,7 @@
         category: 'Hourly & Full Day Hire',
         title: 'Seize the Day with Flexible Hourly driver Services',
         src: 'brand_assets/hourly_hire.jpeg',
-        body: 'Experience ultimate freedom with our dedicated chauffeur service, available for bookings from 2 to 24 hours. Whether you\u2019re attending back-to-back meetings or exploring the city, your private driver remains on standby for as long as you need. Enjoy the luxury of a personalized schedule with a driver who waits for you, not the other way around.'
+        body: 'Experience ultimate freedom with our dedicated driver service, available for bookings from 2 to 24 hours. Whether you\u2019re attending back-to-back meetings or exploring the city, your private driver remains on standby for as long as you need. Enjoy the luxury of a personalized schedule with a driver who waits for you, not the other way around.'
       },
       {
         category: 'City-to-City',
@@ -1865,7 +1938,7 @@
         body: 'One platform for companies and travel agencies to book, track, and account for every journey. Centralised billing, detailed reporting, and a dedicated account manager — all included.'
       },
       {
-        category: 'Chauffeur Service',
+        category: 'Driver Service',
         title: 'White-glove at every mile.',
         src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop',
         body: 'From the moment you step in, every detail is attended to. Temperature, music, conversation — all calibrated to your preference. Experience true hospitality on the move.'
@@ -1964,12 +2037,12 @@
     })();
 
     /* ── ADVANCED SCROLL REVEAL ── */
-    const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -50px 0px' };
+    const observerOptions = { threshold: 0.05, rootMargin: '0px 0px 0px 0px' };
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target); 
+          revealObserver.unobserve(entry.target);
         }
       });
     }, observerOptions);
@@ -1977,6 +2050,13 @@
     document.querySelectorAll('.reveal, .stagger-parent, .letter-animate').forEach(el => {
       revealObserver.observe(el);
     });
+
+    // Fallback: force all reveals visible after 2.5s so nothing is ever permanently hidden
+    setTimeout(() => {
+      document.querySelectorAll('.reveal, .stagger-parent, .letter-animate').forEach(el => {
+        el.classList.add('visible');
+      });
+    }, 2500);
 
     /* ── LEGENDARY SCROLL ANIMATION ── */
     const legSection = document.querySelector('.legendary-section');
@@ -2174,7 +2254,7 @@
     document.querySelectorAll('.btn-select, .vehicle-card').forEach(el => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
-        alert('Booking successful! Your chauffeur will arrive shortly.');
+        alert('Booking successful! Your driver will arrive shortly.');
         closeVehicleModal();
       });
     });
@@ -2215,11 +2295,11 @@
   <script>
     /* SDP ORBIT SPLIT PANEL */
     var SDP_DATA = {
-      0: { eyebrow:'Transfer Service', title:'Airport Transfers', subtitle:'Reliable Airport Transfers for a Stress-Free Arrival', desc:'Enjoy a smooth landing every time with our professional pickup service. We take the stress out of travel by providing real-time flight tracking\u2014our drivers monitor your arrival and automatically adjust for delays. To give you total peace of mind, every booking includes one hour of complimentary wait time.', tag:'BER \u00b7 TXL \u00b7 SXF', img:'brand_assets/airport_transfer.jpeg', features:[{icon:'\u2708\ufe0f',title:'Flight Monitoring',desc:'We track your flight in real-time'},{icon:'\uD83E\uDEA7',title:'Meet & Greet',desc:'Chauffeur waiting with name sign'},{icon:'\u23f1\ufe0f',title:'60 min Free Wait',desc:'Included for all airport rides'},{icon:'\uD83E\uDDF3',title:'Luggage Assist',desc:'Help loading and unloading bags'}] },
-      1: { eyebrow:'Flexible Hire', title:'Hourly Hire', subtitle:'Seize the Day with Flexible Hourly driver Services', desc:'Experience ultimate freedom with our dedicated chauffeur service, available for bookings from 2 to 24 hours. Whether you\u2019re attending back-to-back meetings or exploring the city, your private driver remains on standby for as long as you need. Enjoy the luxury of a personalized schedule with a driver who waits for you, not the other way around.', tag:'2 \u2013 24 Hours', img:'brand_assets/hourly_hire.jpeg', features:[{icon:'\uD83D\uDDFA\ufe0f',title:'Multiple Stops',desc:'Unlimited destinations per booking'},{icon:'\uD83D\uDCC5',title:'Flexible Duration',desc:'2hr minimum, up to 24 hours'},{icon:'\uD83D\uDCDE',title:'On-call Standby',desc:'Chauffeur waits while you meet'},{icon:'\uD83C\uDFD9\ufe0f',title:'Berlin-Wide',desc:'Full city & Brandenburg coverage'}] },
+      0: { eyebrow:'Transfer Service', title:'Airport Transfers', subtitle:'Reliable Airport Transfers for a Stress-Free Arrival', desc:'Enjoy a smooth landing every time with our professional pickup service. We take the stress out of travel by providing real-time flight tracking\u2014our drivers monitor your arrival and automatically adjust for delays. To give you total peace of mind, every booking includes one hour of complimentary wait time.', tag:'BER \u00b7 TXL \u00b7 SXF', img:'brand_assets/airport_transfer.jpeg', features:[{icon:'\u2708\ufe0f',title:'Flight Monitoring',desc:'We track your flight in real-time'},{icon:'\uD83E\uDEA7',title:'Meet & Greet',desc:'Driver waiting with name sign'},{icon:'\u23f1\ufe0f',title:'60 min Free Wait',desc:'Included for all airport rides'},{icon:'\uD83E\uDDF3',title:'Luggage Assist',desc:'Help loading and unloading bags'}] },
+      1: { eyebrow:'Flexible Hire', title:'Hourly Hire', subtitle:'Seize the Day with Flexible Hourly driver Services', desc:'Experience ultimate freedom with our dedicated driver service, available for bookings from 2 to 24 hours. Whether you\u2019re attending back-to-back meetings or exploring the city, your private driver remains on standby for as long as you need. Enjoy the luxury of a personalized schedule with a driver who waits for you, not the other way around.', tag:'2 \u2013 24 Hours', img:'brand_assets/hourly_hire.jpeg', features:[{icon:'\uD83D\uDDFA\ufe0f',title:'Multiple Stops',desc:'Unlimited destinations per booking'},{icon:'\uD83D\uDCC5',title:'Flexible Duration',desc:'2hr minimum, up to 24 hours'},{icon:'\uD83D\uDCDE',title:'On-call Standby',desc:'Driver waits while you meet'},{icon:'\uD83C\uDFD9\ufe0f',title:'Berlin-Wide',desc:'Full city & Brandenburg coverage'}] },
       2: { eyebrow:'Intercity Travel', title:'City-to-City', subtitle:'Between cities, done beautifully.', desc:'Comfortable, door-to-door intercity travel across Germany and beyond. No trains, no queues, no compromises. Fixed flat rates â€” you always know what you will pay.', tag:'DE \u00b7 PL \u00b7 NL \u00b7 AT', img:'brand_assets/City-to-city.jpeg', features:[{icon:'\uD83D\uDCB6',title:'Flat Rate Pricing',desc:'Transparent, all-inclusive fare'},{icon:'\uD83D\uDEE3\ufe0f',title:'Any Route',desc:'Germany and neighbouring countries'},{icon:'\u2615',title:'Comfort Stops',desc:'Planned breaks on request'},{icon:'\uD83D\uDD07',title:'Private Cabin',desc:'Complete privacy, zero interruptions'}] },
       3: { eyebrow:'Corporate Travel', title:'Enterprise', subtitle:'Corporate travel, effortlessly managed.', desc:'Streamline your company ground transportation with TAZ Enterprise. Centralised billing, dedicated account management, and consistent service standards.', tag:'Corporate Accounts', img:'brand_assets/enterprise_agency.jpeg', features:[{icon:'\uD83C\uDFE2',title:'Central Billing',desc:'Single invoice for all trips'},{icon:'\uD83D\uDCCA',title:'Travel Reporting',desc:'Usage analytics and cost centres'},{icon:'\uD83D\uDC54',title:'Dedicated Account',desc:'Personal account manager'},{icon:'\u26A1',title:'Priority Dispatch',desc:'First in line, every time'}] },
-      4: { eyebrow:'Premium Service', title:'Chauffeur', subtitle:'White-glove luxury, every single mile.', desc:'Our most exclusive service. A professionally dressed, vetted chauffeur. Privacy glass, chilled water, and absolute discretion. For moments that demand perfection.', tag:'White-Glove', img:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDEE1\ufe0f',title:'Privacy Glass',desc:'Tinted windows, complete discretion'},{icon:'\uD83C\uDFA9',title:'Suited Chauffeur',desc:'Professionally dressed drivers'},{icon:'\uD83C\uDF39',title:'Personalisation',desc:'Pre-set preferences for regulars'},{icon:'\uD83D\uDCA7',title:'Refreshments',desc:'Chilled water and amenity kit'}] },
+      4: { eyebrow:'Premium Service', title:'Driver', subtitle:'White-glove luxury, every single mile.', desc:'Our most exclusive service. A professionally dressed, vetted driver. Privacy glass, chilled water, and absolute discretion. For moments that demand perfection.', tag:'White-Glove', img:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDEE1\ufe0f',title:'Privacy Glass',desc:'Tinted windows, complete discretion'},{icon:'\uD83C\uDFA9',title:'Suited Driver',desc:'Professionally dressed drivers'},{icon:'\uD83C\uDF39',title:'Personalisation',desc:'Pre-set preferences for regulars'},{icon:'\uD83D\uDCA7',title:'Refreshments',desc:'Chilled water and amenity kit'}] },
       5: { eyebrow:'Long Haul', title:'Long Distance', subtitle:'The road, reimagined for every kilometre.', desc:'For journeys over 500km, our long-distance service provides unrivalled comfort across borders. Business-class legroom, Wi-Fi, and a driver who knows the road.', tag:'500 km+', img:'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1400&auto=format&fit=crop', features:[{icon:'\uD83D\uDECB\ufe0f',title:'Reclining Seats',desc:'Premium comfort for long runs'},{icon:'\uD83D\uDCF6',title:'Onboard Wi-Fi',desc:'Stay connected all journey'},{icon:'\uD83C\uDF0D',title:'International',desc:'Cross-border with one booking'},{icon:'\uD83D\uDD0B',title:'Device Charging',desc:'USB-C and wireless chargers'}] }
     };
     var sdpEl = document.getElementById('sdp');

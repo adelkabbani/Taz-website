@@ -57,10 +57,10 @@ lines.splice(914, 96, \          <!-- Apple Cards Carousel -->
                 <!-- Card 4 -->
                 <div class="apl-card-wrap" data-index="4">
                   <button class="apl-card">
-                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop" alt="Chauffeur Service" class="apl-card-img" loading="lazy">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop" alt="Driver Service" class="apl-card-img" loading="lazy">
                     <div class="apl-card-top-grad"></div>
                     <div class="apl-card-meta">
-                      <p class="apl-card-tag">Chauffeur Service</p>
+                      <p class="apl-card-tag">Driver Service</p>
                       <h3 class="apl-card-title">White-glove at every mile.</h3>
                     </div>
                   </button>
